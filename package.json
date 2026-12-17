@@ -1,0 +1,45 @@
+{
+  "name": "smartq",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SmartQ 통합 쇼 컨트롤 중앙 허브",
+  "type": "module",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev:server": "tsx watch server/index.ts",
+    "dev:hub": "vite --config vite.config.ts",
+    "dev:electron": "tsx electron/main.ts",
+    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:hub\"",
+    "build:hub": "vite build --config vite.config.ts",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build": "npm run build:hub && npm run build:server && npm run build:electron",
+    "start:server": "node dist-server/server/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "verify": "bash scripts/verify.sh",
+    "test:protocol": "tsx scripts/verify-protocol.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/ws": "^8.5.13",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6"
+  }
+}
