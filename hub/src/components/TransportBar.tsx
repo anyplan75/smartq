@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState } from 'react';
+import type { HubStatus } from '../../../shared/types';
+
+interface Props {
+  status: HubStatus;
+  busy: boolean;
+  goLocked: boolean;
+  lockRemainMs: number;
+  onGo: () => void;
+  onUndo: () => void;
+  onToggleAuto: () => void;
+  onPanic: () => void;
+  onGoLockSec: (sec: number) => void;
+}
+
+export function TransportBar({
+  status,
+  busy,
+  goLocked,
+  lockRemainMs,
+  onGo,
+  onUndo,
+  onToggleAuto,
+  onPanic,
+  onGoLockSec,
+}: Props) {
+  const [panicArmed, setPanicArmed] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdStart = useRef(0);
+  const paused = status.settings.autoFollowPaused;
+
+  useEffect(() => {
+    if (!panicArmed) return;
+    const t = setTimeout(() => setPanicArmed(false), 3000);
+    return () => clearTimeout(t);
+  }, [panicArmed]);
+
+  const clearHold = () => {
+    if (holdTimer.current) {
+      clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+  };
+
+  const startHold = () => {
+    holdStart.current = Date.now();
+    clearHold();
+    holdTimer.current = setTimeout(() => {
+      onPanic();
+      setPanicArmed(false);
+    }, 800);
+  };
+
+  const endHold = () => {
+    const held = Date.now() - holdStart.current;
+    clearHold();
+    if (held < 800) {
+      // 짧게 누르면 2회 확인 모드
+      if (panicArmed) {
+        onPanic();
+        setPanicArmed(false);
+      } else {
+        setPanicArmed(true);
+      }
+    }
+  };
+
+  return (
+    <footer className="transport-bar">
+      <div className="transport-left">
+        <button
+          type="button"
+          className="undo-btn"
+          disabled={busy || !status.canUndo}
+          onClick={onUndo}
+        >
+          UNDO
+        </button>
+        <button
+          type="button"
+          className={paused ? 'auto-btn paused' : 'auto-btn'}
+          disabled={busy}
+          onClick={onToggleAuto}
+        >
+          {paused ? '자동진행 일시정지됨 · 수동' : '자동진행 ON'}
+        </button>
+        <label className="lock-sec">
+          GO잠금
+          <input
+            type="range"
+            min={0.5}
+            max={3}
+            step={0.1}
+            value={status.settings.goLockSec}
+            disabled={busy}
+            onChange={(e) => onGoLockSec(Number(e.target.value))}
+          />
+          <span className="mono">{status.settings.goLockSec.toFixed(1)}s</span>
+        </label>
+      </div>
+
+      <button
+        type="button"
+        className="go-btn"
+        disabled={busy || goLocked}
+        onClick={onGo}
+      >
+        {goLocked
+          ? `GO ${(lockRemainMs / 1000).toFixed(1)}s`
+          : 'GO'}
+      </button>
+
+      <div className="panic-zone">
+        <button
+          type="button"
+          className={`panic-btn ${panicArmed ? 'armed' : ''}`}
+          disabled={busy}
+          onPointerDown={startHold}
+          onPointerUp={endHold}
+          onPointerLeave={clearHold}
+          onPointerCancel={clearHold}
+        >
+          {panicArmed ? '한 번 더 / 길게' : 'PANIC'}
+        </button>
+        <span className="panic-hint">0.8초 길게 또는 두 번</span>
+      </div>
+    </footer>
+  );
+}

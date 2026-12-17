@@ -20,7 +20,7 @@
 | `shared/protocol.ts` | WS 메시지 규격 (REGISTER, HEARTBEAT, TIME_SYNC, STANDBY, GO, ACK, PANIC…) |
 | `shared/types.ts` | 큐시트·클라이언트·DEFAULT_SAFE_STATE |
 | `server/` | Express HTTP API + ws 허브 엔진 + JSON 백업 |
-| `hub/` | React 허브 UI |
+| `hub/` | 아이패드·맥 현장 제어기 UI (관제바·큐시트·GO/PANIC) |
 | `electron/` | 맥 허브 셸 |
 | `secrets/` · `.env` | 민감정보 (코드에 직접 넣지 않음) |
 | `scripts/verify.sh` | 터미널 검증 |
