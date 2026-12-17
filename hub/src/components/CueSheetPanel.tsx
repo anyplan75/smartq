@@ -16,6 +16,7 @@ interface Props {
   onDelete: (id: string) => void;
   onSplit: (id: string) => void;
   onMerge: (a: string, b: string) => void;
+  onJump: (id: string) => void;
 }
 
 export function CueSheetPanel({
@@ -29,6 +30,7 @@ export function CueSheetPanel({
   onDelete,
   onSplit,
   onMerge,
+  onJump,
 }: Props) {
   const [filter, setFilter] = useState<Filter>('ALL');
   const [dragId, setDragId] = useState<string | null>(null);
@@ -186,6 +188,15 @@ export function CueSheetPanel({
                   onClick={() => onSkip(cue.id, !cue.skipped)}
                 >
                   {cue.skipped ? '복구' : 'SKIP'}
+                </button>
+                <button
+                  type="button"
+                  className="mini accent"
+                  disabled={busy}
+                  title="1~직전 이력 역산 후 RESTORE_STATE"
+                  onClick={() => onJump(cue.id)}
+                >
+                  이 시점으로 점프
                 </button>
                 <button
                   type="button"

@@ -171,3 +171,72 @@ export async function postMerge(cueIdA: string, cueIdB: string): Promise<HubStat
     }),
   );
 }
+
+export async function postJump(cueId: string): Promise<HubStatus> {
+  return parse(
+    await fetch(`/api/jump/${encodeURIComponent(cueId)}`, {
+      method: 'POST',
+      headers: headers(),
+    }),
+  );
+}
+
+export async function postStageBanner(
+  text: string,
+  level: 'info' | 'warn' | 'urgent' = 'urgent',
+): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/stage-banner', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ text, level }),
+    }),
+  );
+}
+
+export async function postMediaValidate(
+  monitors: Array<{ displayId: number; role: string }> = [],
+): Promise<{ ok: boolean; issues: Array<{ level: string; message: string; cueId: string }> }> {
+  return parse(
+    await fetch('/api/media/validate', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ monitors }),
+    }),
+  );
+}
+
+export async function postImportPreview(file: File): Promise<{
+  ok: boolean;
+  method: string;
+  previewSheet: import('../../shared/types').CueSheet;
+  error?: string;
+}> {
+  const fd = new FormData();
+  fd.append('file', file);
+  const h: Record<string, string> = {};
+  if (token) h['x-smartq-token'] = token;
+  const res = await fetch('/api/import/preview', { method: 'POST', headers: h, body: fd });
+  return parse(res);
+}
+
+export async function postImportApply(
+  previewSheet: import('../../shared/types').CueSheet,
+): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/import/apply', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ previewSheet }),
+    }),
+  );
+}
+
+export async function fetchStageQr(base?: string): Promise<{
+  ok: boolean;
+  url: string;
+  dataUrl: string;
+}> {
+  const q = base ? `?base=${encodeURIComponent(base)}` : '';
+  return parse(await fetch(`/api/stage-qr${q}`, { headers: headers() }));
+}

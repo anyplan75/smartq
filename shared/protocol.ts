@@ -3,7 +3,12 @@
  * 모든 메시지는 JSON 한 줄(객체)입니다. 인터넷 없이 로컬망에서만 사용합니다.
  */
 
-import type { Cue, CuePart, DefaultSafeState } from './types.js';
+import type {
+  Cue,
+  CuePart,
+  DefaultSafeState,
+  RestoreStateSnapshot,
+} from './types.js';
 import { DEFAULT_SAFE_STATE } from './types.js';
 
 /** 하트비트 주기: 클라이언트가 2초마다 보냄 */
@@ -27,6 +32,9 @@ export type MessageType =
   | 'ACK'
   | 'PANIC'
   | 'DEFAULT_SAFE_STATE'
+  | 'RESTORE_STATE'
+  | 'STAGE_BANNER'
+  | 'MEDIA_PLAY'
   | 'CUE_SHEET_UPDATE'
   | 'ERROR';
 
@@ -115,6 +123,34 @@ export interface DefaultSafeStateMessage extends BaseMessage {
   hubTimeMs: number;
 }
 
+/**
+ * 리허설 점프: 1~직전 큐 이력을 역산한 조명/BGM/배경 상태
+ * 각 파트 앱이 이 스냅샷으로 복원한다
+ */
+export interface RestoreStateMessage extends BaseMessage {
+  type: 'RESTORE_STATE';
+  targetCueId: string;
+  state: RestoreStateSnapshot;
+  hubTimeMs: number;
+}
+
+/** 사회자/무대 디스플레이 긴급 배너 */
+export interface StageBannerMessage extends BaseMessage {
+  type: 'STAGE_BANNER';
+  text: string;
+  level: 'info' | 'warn' | 'urgent';
+  hubTimeMs: number;
+}
+
+/** 내장 미디어 출력창에 GO 재생 지시 */
+export interface MediaPlayMessage extends BaseMessage {
+  type: 'MEDIA_PLAY';
+  cue: Cue;
+  executeAt: number;
+  hubTimeMs: number;
+  preloadNextCueId?: string | null;
+}
+
 /** 큐시트 변경 알림 (선택) */
 export interface CueSheetUpdateMessage extends BaseMessage {
   type: 'CUE_SHEET_UPDATE';
@@ -137,6 +173,9 @@ export type ProtocolMessage =
   | AckMessage
   | PanicMessage
   | DefaultSafeStateMessage
+  | RestoreStateMessage
+  | StageBannerMessage
+  | MediaPlayMessage
   | CueSheetUpdateMessage
   | ErrorMessage;
 

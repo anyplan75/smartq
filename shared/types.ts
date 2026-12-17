@@ -55,6 +55,41 @@ export interface Cue {
   skipped?: boolean;
 }
 
+/** 큐 payload 안 미디어/자막/복원용 힌트 (관례 키) */
+export interface CueMediaPayload {
+  /** data/media 아래 상대 경로 또는 절대/URL */
+  mediaPath?: string;
+  mediaType?: 'video' | 'audio' | 'image' | 'none';
+  /** 자막 레이어 텍스트 */
+  subtitleText?: string;
+  /** 선호 오디오 출력 장치 ID (Electron) */
+  audioDeviceId?: string;
+  /** 조명 복원 스냅샷 조각 */
+  lighting?: Record<string, unknown>;
+  /** BGM/음향 복원 */
+  bgm?: Record<string, unknown>;
+  /** 배경(영상/이미지) 복원 */
+  background?: Record<string, unknown>;
+}
+
+/** 리허설 점프 시 파트 앱에 보내는 누적 상태 */
+export interface RestoreStateSnapshot {
+  lighting: Record<string, unknown>;
+  bgm: Record<string, unknown>;
+  background: Record<string, unknown>;
+  subtitleText: string;
+  fromCueId: string | null;
+  toCueId: string;
+  appliedCueIds: string[];
+}
+
+export interface MediaValidationIssue {
+  level: 'error' | 'warn';
+  code: 'FILE_MISSING' | 'MONITOR_CONFLICT' | 'NO_MEDIA' | 'BAD_PATH';
+  cueId: string;
+  message: string;
+}
+
 /** 큐시트 전체 */
 export interface CueSheet {
   version: number;
@@ -128,6 +163,8 @@ export interface HubStatus {
   }>;
   /** 파트별 연결등 요약 */
   connectionLamps: Partial<Record<CuePart, ConnectionLamp>>;
+  /** 무대/사회자 디스플레이 긴급 메시지 */
+  stageBanner: { text: string; level: 'info' | 'warn' | 'urgent'; updatedAt: number } | null;
   warnings: string[];
 }
 

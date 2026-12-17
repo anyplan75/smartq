@@ -20,9 +20,10 @@
 | `shared/protocol.ts` | WS 메시지 규격 (REGISTER, HEARTBEAT, TIME_SYNC, STANDBY, GO, ACK, PANIC…) |
 | `shared/types.ts` | 큐시트·클라이언트·DEFAULT_SAFE_STATE |
 | `server/` | Express HTTP API + ws 허브 엔진 + JSON 백업 |
-| `hub/` | 아이패드·맥 현장 제어기 UI (관제바·큐시트·GO/PANIC) |
-| `electron/` | 맥 허브 셸 |
-| `secrets/` · `.env` | 민감정보 (코드에 직접 넣지 않음) |
+| `hub/` | 제어기·`#/stage` 스테이지·`#/output` 미디어 출력 |
+| `electron/` | 맥 허브 셸 + 외부 모니터 전체화면 |
+| `server/ai-import.ts` | CSV/XLSX·AI 큐시트 가져오기 |
+| `secrets/` · `.env` | 민감정보·`SMARTQ_AI_API_KEY` (코드에 직접 넣지 않음) |
 | `scripts/verify.sh` | 터미널 검증 |
 
 ## 작업 규칙
