@@ -1,8 +1,8 @@
 # SmartQ
 
-통합 쇼 컨트롤 **중앙 허브** (1단계).
+통합 쇼 컨트롤 **중앙 허브** + **현장 제어기** (1·2단계).
 
-맥에서 Electron + React + TypeScript + Vite 허브 UI를 띄우고, Node.js Express + WebSocket 서버(기본 **8080**)가 로컬망 클라이언트에 JSON 명령을 보냅니다. 인터넷 없이 동작합니다.
+맥/아이패드에서 Electron + React + TypeScript + Vite 제어기 UI를 띄우고, Node.js Express + WebSocket 서버(기본 **8080**)가 로컬망 클라이언트에 JSON 명령을 보냅니다. 인터넷 없이 동작합니다.
 
 ## 빠른 시작
 

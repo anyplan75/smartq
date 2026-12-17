@@ -15,6 +15,9 @@ export type CuePart =
 /** 큐 실행 방식 */
 export type CueKind = 'SINGLE' | 'GROUP_SYNC' | 'GROUP_SEQ';
 
+/** 리허설 / 본공연 */
+export type ShowMode = 'REHEARSAL' | 'LIVE';
+
 /**
  * 개별 큐(Cue)
  * - SINGLE: 한 파트에 한 번 실행
@@ -48,6 +51,8 @@ export interface Cue {
   childIds?: string[];
   /** 부모 그룹 큐 ID (자식인 경우) */
   parentId?: string | null;
+  /** SKIP 처리된 큐 (흐리게 표시, GO 시 건너뜀) */
+  skipped?: boolean;
 }
 
 /** 큐시트 전체 */
@@ -62,6 +67,9 @@ export interface CueSheet {
 
 /** 클라이언트(종단) 연결 상태 */
 export type ClientOnlineState = 'ONLINE' | 'OFFLINE' | 'UNKNOWN';
+
+/** 연결등 표시용 (초록=정상, 노랑=ACK지연, 빨강=끊김, 회색=미등록) */
+export type ConnectionLamp = 'green' | 'yellow' | 'red' | 'gray';
 
 export interface RegisteredClient {
   clientId: string;
@@ -84,6 +92,18 @@ export const DEFAULT_SAFE_STATE = {
 
 export type DefaultSafeState = typeof DEFAULT_SAFE_STATE;
 
+/** 현장 제어기/허브 운영 설정 */
+export interface HubControllerSettings {
+  /** GO 실행 후 잠금 시간(초). 0.5~3, 기본 1.5 */
+  goLockSec: number;
+  /** 자동진행(autoFollow) 일시정지 */
+  autoFollowPaused: boolean;
+  /** 예정 시각 일괄 보정(초). UI의 ±분 버튼이 여기에 누적 */
+  scheduleOffsetSec: number;
+  /** 리허설 / LIVE */
+  showMode: ShowMode;
+}
+
 /** 허브 런타임 상태 (HTTP /api/status 응답) */
 export interface HubStatus {
   hubTimeMs: number;
@@ -92,11 +112,28 @@ export interface HubStatus {
   clients: RegisteredClient[];
   lastGoAt: number | null;
   lastPanicAt: number | null;
+  /** 현재 큐가 시작된 시각(ms). 남은시간 계산용 */
+  currentCueStartedAt: number | null;
+  /** 예정 종료 시각(보정 포함, ISO). 없으면 null */
+  expectedEndAt: string | null;
+  /** 예정 종료 대비 차이(초). +면 여유, -면 지연 */
+  endDeltaSec: number | null;
+  settings: HubControllerSettings;
+  canUndo: boolean;
   pendingAcks: Array<{
     cueId: string;
     clientId: string;
     sentAt: number;
     timedOut: boolean;
   }>;
+  /** 파트별 연결등 요약 */
+  connectionLamps: Partial<Record<CuePart, ConnectionLamp>>;
   warnings: string[];
 }
+
+export const DEFAULT_CONTROLLER_SETTINGS: HubControllerSettings = {
+  goLockSec: 1.5,
+  autoFollowPaused: false,
+  scheduleOffsetSec: 0,
+  showMode: 'REHEARSAL',
+};
