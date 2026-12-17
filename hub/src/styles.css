@@ -616,3 +616,282 @@ button.primary {
     flex-wrap: nowrap;
   }
 }
+
+/* —— 3단계: 사이드·가져오기·무대·출력 —— */
+.main-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.9fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.side-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.panel-box {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-row);
+  padding: 0.75rem;
+}
+
+.panel-box h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+}
+
+.field select,
+.banner-edit input,
+.import-preview input,
+.import-preview select {
+  min-height: 2.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 0.5rem;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.import-preview {
+  margin-top: 0.5rem;
+  overflow: auto;
+  max-height: 240px;
+}
+
+.import-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.import-preview th,
+.import-preview td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.25rem;
+}
+
+.issue-list {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+}
+
+.issue-list .error {
+  color: var(--danger);
+}
+
+.issue-list .warn {
+  color: var(--warn);
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  align-items: flex-start;
+}
+
+.banner-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.banner-edit input {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.linkish {
+  color: #8eb6ff;
+  font-size: 0.85rem;
+}
+
+.mini.accent {
+  color: #9ed0ff;
+  border-color: #3a5a80;
+}
+
+/* 스테이지 디스플레이 */
+.stage-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: #050607;
+  color: #f2f5f8;
+  text-align: center;
+}
+
+.stage-root.dim {
+  opacity: 0.7;
+}
+
+.stage-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 0.85rem 1rem;
+  font-size: clamp(1.1rem, 3vw, 1.8rem);
+  font-weight: 800;
+  z-index: 5;
+}
+
+.stage-banner.urgent {
+  background: #b91c1c;
+}
+
+.stage-banner.warn {
+  background: #a16207;
+}
+
+.stage-banner.info {
+  background: #1d4ed8;
+}
+
+.stage-head {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.stage-mode {
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.stage-timer {
+  font-size: clamp(4rem, 18vw, 9rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--go);
+}
+
+.stage-timer-label {
+  color: var(--muted);
+  margin: 0;
+}
+
+.stage-cues {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: min(900px, 100%);
+  margin-top: 1rem;
+}
+
+.stage-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  text-align: left;
+  background: #12161a;
+}
+
+.stage-card .label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.stage-card strong {
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+}
+
+.stage-card .meta {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+
+.stage-card.current {
+  border-color: color-mix(in srgb, var(--current) 50%, var(--line));
+}
+
+.stage-card.next {
+  border-color: color-mix(in srgb, var(--next) 50%, var(--line));
+}
+
+.stage-wait {
+  color: var(--muted);
+}
+
+/* 미디어 출력 */
+.output-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
+}
+
+.output-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.output-preload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.output-subtitle {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 8%;
+  text-align: center;
+  font-size: clamp(1.4rem, 4vw, 2.8rem);
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 8px #000;
+}
+
+.output-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #888;
+}
+
+@media (max-width: 1000px) {
+  .main-split {
+    grid-template-columns: 1fr;
+  }
+}

@@ -23,6 +23,7 @@ import {
 } from '../shared/types.js';
 import { ClientRegistry } from './clients.js';
 import { CueSheetStore } from './cuesheet-store.js';
+import { computeRestoreState } from './restore-state.js';
 
 interface PendingAck {
   cueId: string;
@@ -46,6 +47,7 @@ export class HubEngine {
   private lastPanicAt: number | null = null;
   private currentCueStartedAt: number | null = null;
   private settings: HubControllerSettings = { ...DEFAULT_CONTROLLER_SETTINGS };
+  private stageBanner: HubStatus['stageBanner'] = null;
   private readonly warnings: string[] = [];
   private readonly pendingAcks: PendingAck[] = [];
   private readonly undoStack: UndoEntry[] = [];
@@ -101,6 +103,7 @@ export class HubEngine {
         timedOut: p.timedOut,
       })),
       connectionLamps: this.computeLamps(),
+      stageBanner: this.stageBanner ? { ...this.stageBanner } : null,
       warnings: [...this.warnings].slice(-50),
     };
   }
@@ -210,6 +213,18 @@ export class HubEngine {
     const next = this.store.nextPlayableId(cue.id, 1);
     this.store.setCurrent(next ?? cue.id);
 
+    // 내장 미디어 출력창용 MEDIA_PLAY (+ 다음 큐 프리로드 힌트)
+    const mediaMsg: ProtocolMessage = {
+      type: 'MEDIA_PLAY',
+      msgId: createMsgId('media'),
+      sentAt: hubTimeMs,
+      cue,
+      executeAt,
+      hubTimeMs,
+      preloadNextCueId: next,
+    };
+    this.clients.broadcast(mediaMsg, 'ALL');
+
     return { ok: true, cue, executeAt, msgId, goLockSec: this.settings.goLockSec };
   }
 
@@ -287,6 +302,58 @@ export class HubEngine {
     this.assertEditable('병합');
     this.pushUndo('병합');
     this.store.mergeCues(cueIdA, cueIdB);
+    return this.status();
+  }
+
+  /**
+   * 리허설 점프: 대상 큐로 커서 이동 + 1~직전 이력 역산 RESTORE_STATE 전송
+   */
+  jumpTo(cueId: string): HubStatus {
+    this.pushUndo('리허설 점프');
+    const sheet = this.store.get();
+    const snap = computeRestoreState(sheet, cueId);
+    const hubTimeMs = Date.now();
+    const msg: ProtocolMessage = {
+      type: 'RESTORE_STATE',
+      msgId: createMsgId('rst'),
+      sentAt: hubTimeMs,
+      targetCueId: cueId,
+      state: snap,
+      hubTimeMs,
+    };
+    this.clients.broadcast(msg, 'ALL');
+    this.store.setCurrent(cueId);
+    this.currentCueStartedAt = null;
+    this.pushWarning(
+      `리허설 점프 → ${cueId} (복원 ${snap.appliedCueIds.length}개 큐 반영)`,
+    );
+    return this.status();
+  }
+
+  setStageBanner(
+    text: string,
+    level: 'info' | 'warn' | 'urgent' = 'urgent',
+  ): HubStatus {
+    const hubTimeMs = Date.now();
+    this.stageBanner = text.trim()
+      ? { text: text.trim(), level, updatedAt: hubTimeMs }
+      : null;
+    const msg: ProtocolMessage = {
+      type: 'STAGE_BANNER',
+      msgId: createMsgId('ban'),
+      sentAt: hubTimeMs,
+      text: this.stageBanner?.text ?? '',
+      level,
+      hubTimeMs,
+    };
+    this.clients.broadcast(msg, 'ALL');
+    return this.status();
+  }
+
+  applyImportedSheet(sheet: CueSheet): HubStatus {
+    this.assertEditable('AI/표 가져오기 적용');
+    this.pushUndo('가져오기 적용');
+    this.store.replace(sheet);
     return this.status();
   }
 
