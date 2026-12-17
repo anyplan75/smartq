@@ -13,5 +13,5 @@
     "esModuleInterop": true,
     "types": ["vite/client"]
   },
-  "include": ["hub/src", "shared"]
+  "include": ["hub/src", "shared", "sdk/show-client.ts"]
 }

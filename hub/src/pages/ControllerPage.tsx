@@ -158,6 +158,9 @@ export function ControllerPage() {
             <a className="linkish" href="#/stage" target="_blank" rel="noreferrer">
               /stage-display 열기
             </a>
+            <a className="linkish" href="#/sim" style={{ display: 'block', marginTop: '0.35rem' }}>
+              파트 시뮬레이터 (#/sim)
+            </a>
           </section>
         </aside>
       </main>

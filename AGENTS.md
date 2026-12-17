@@ -23,6 +23,9 @@
 | `hub/` | 제어기·`#/stage` 스테이지·`#/output` 미디어 출력 |
 | `electron/` | 맥 허브 셸 + 외부 모니터 전체화면 |
 | `server/ai-import.ts` | CSV/XLSX·AI 큐시트 가져오기 |
+| `sdk/show-client.ts` | TS 파트 클라이언트 SDK |
+| `sdk/ShowClient.swift` | Swift 파트 클라이언트 SDK |
+| `hub` `#/sim` | 4파트 시뮬레이터 UI |
 | `secrets/` · `.env` | 민감정보·`SMARTQ_AI_API_KEY` (코드에 직접 넣지 않음) |
 | `scripts/verify.sh` | 터미널 검증 |
 
