@@ -6,6 +6,8 @@ dist/
 dist-hub/
 dist-server/
 dist-electron/
+ui-prototype/dist/
+ui-prototype/node_modules/
 release/
 build/
 apple/**/xcuserdata/

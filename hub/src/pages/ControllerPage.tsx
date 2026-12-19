@@ -161,6 +161,9 @@ export function ControllerPage() {
             <a className="linkish" href="#/sim" style={{ display: 'block', marginTop: '0.35rem' }}>
               파트 시뮬레이터 (#/sim)
             </a>
+            <a className="linkish" href="#/pro" style={{ display: 'block', marginTop: '0.35rem' }}>
+              프로 관제 프로토타입 (#/pro)
+            </a>
           </section>
         </aside>
       </main>
