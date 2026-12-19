@@ -1,0 +1,72 @@
+# SmartQ 네이티브 앱 (xcodegen)
+# 번들 ID 관례: gps_trace·photo_hint와 같이 com.anyplan75.<앱>[.mac]
+name: SmartQ
+options:
+  bundleIdPrefix: com.anyplan75
+  deploymentTarget:
+    iOS: "16.0"
+    macOS: "13.0"
+  createIntermediateGroups: true
+  developmentLanguage: ko
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ZJYZ656BL8
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0.0"
+    ENABLE_PREVIEWS: YES
+targets:
+  SmartQ:
+    type: application
+    platform: iOS
+    sources:
+      - path: SmartQ
+        excludes:
+          - Info.plist
+      - path: Shared
+      - path: ../sdk/ShowClient.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anyplan75.smartq
+        PRODUCT_NAME: SmartQ
+        INFOPLIST_FILE: SmartQ/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/Frameworks"
+    scheme:
+      testTargets: []
+
+  SmartQMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: SmartQMac
+        excludes:
+          - Info.plist
+          - "**/*.entitlements"
+      - path: Shared
+      - path: ../sdk/ShowClient.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.anyplan75.smartq.mac
+        PRODUCT_NAME: SmartQ
+        INFOPLIST_FILE: SmartQMac/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        CODE_SIGN_ENTITLEMENTS: SmartQMac/SmartQMac.entitlements
+        COMBINE_HIDPI_IMAGES: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        LD_RUNPATH_SEARCH_PATHS:
+          - "$(inherited)"
+          - "@executable_path/../Frameworks"
+        MACOSX_DEPLOYMENT_TARGET: "13.0"
+    scheme:
+      testTargets: []

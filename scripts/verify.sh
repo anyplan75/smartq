@@ -143,7 +143,10 @@ echo "$QR" | grep -q 'data:image/png'
 STAGE_CODE="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/stage-display")"
 test "$STAGE_CODE" = "302" -o "$STAGE_CODE" = "301"
 
-echo "==> 8) JSON 백업 파일 확인"
+echo "==> 8) SDK 4파트 시뮬 스모크"
+npm run test:sdk
+
+echo "==> 9) JSON 백업 파일 확인"
 test -f "$SMARTQ_DATA_DIR/cuesheet.json"
 ls "$SMARTQ_DATA_DIR/backups"/cuesheet_*.json >/dev/null
 

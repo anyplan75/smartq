@@ -895,3 +895,159 @@ button.primary {
     grid-template-columns: 1fr;
   }
 }
+
+/* —— 4단계 시뮬레이터 —— */
+.sim-root {
+  min-height: 100vh;
+  padding: 1rem 1.25rem 2rem;
+  display: grid;
+  gap: 1rem;
+  background:
+    radial-gradient(800px 400px at 0% 0%, #152018 0%, transparent 50%),
+    var(--bg);
+}
+
+.sim-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.sim-controls label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.sim-controls input {
+  min-height: 2.4rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--text);
+  padding: 0 0.55rem;
+  width: 8rem;
+}
+
+.sim-parts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.sim-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: var(--bg-row);
+}
+
+.sim-card.on {
+  border-color: color-mix(in srgb, var(--go) 40%, var(--line));
+}
+
+.sim-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  margin-bottom: 0.55rem;
+}
+
+.sim-card-title code {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.sim-card dl {
+  margin: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.sim-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.sim-card dt {
+  color: var(--muted);
+}
+
+.sim-card dd {
+  margin: 0;
+  text-align: right;
+}
+
+.sim-log-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.sim-log {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  max-height: 42vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0a0c0e;
+  font-size: 0.82rem;
+}
+
+.sim-log-item {
+  display: grid;
+  grid-template-columns: 7.5rem 5.5rem 1fr;
+  gap: 0.45rem;
+  padding: 0.22rem 0;
+  border-bottom: 1px solid #1a1f24;
+}
+
+.sim-log-item .time {
+  color: var(--muted);
+}
+
+.sim-log-item .role {
+  font-weight: 600;
+}
+
+.sim-log-item.go .text {
+  color: var(--go);
+}
+
+.sim-log-item.ack .text {
+  color: #8eb6ff;
+}
+
+.sim-log-item.panic .text {
+  color: var(--danger);
+}
+
+.sim-log-item.restore .text {
+  color: var(--warn);
+}
+
+@media (max-width: 900px) {
+  .sim-parts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sim-log-item {
+    grid-template-columns: 1fr;
+  }
+}
