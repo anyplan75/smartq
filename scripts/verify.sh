@@ -120,7 +120,30 @@ curl -sf -X POST "http://127.0.0.1:${PORT}/api/mode" -H 'Content-Type: applicati
 PANIC="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/panic" -H 'Content-Type: application/json' -d '{"reason":"verify"}')"
 echo "$PANIC" | grep -q '"ok":true'
 
-echo "==> 7) JSON 백업 파일 확인"
+echo "==> 7) 3단계 API (점프·배너·CSV가져오기·검증·QR·stage-display)"
+curl -sf -X POST "http://127.0.0.1:${PORT}/api/mode" -H 'Content-Type: application/json' -d '{"mode":"REHEARSAL"}' >/dev/null
+
+JUMP="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/jump/cue_003" -H 'Content-Type: application/json' -d '{}')"
+echo "$JUMP" | grep -q '"currentCueId":"cue_003"'
+
+BANNER="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/stage-banner" -H 'Content-Type: application/json' -d '{"text":"검증 배너","level":"urgent"}')"
+echo "$BANNER" | grep -q '검증 배너'
+
+IMPORT="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/import/preview" -F "file=@${ROOT}/scripts/fixtures/sample-cues.csv")"
+echo "$IMPORT" | grep -q '"ok":true'
+echo "$IMPORT" | grep -q 'local-table'
+
+VAL="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/media/validate" -H 'Content-Type: application/json' -d '{"monitors":[{"displayId":1,"role":"output"},{"displayId":1,"role":"stage"}]}')"
+echo "$VAL" | grep -q '"issues"'
+
+QR="$(curl -sf "http://127.0.0.1:${PORT}/api/stage-qr")"
+echo "$QR" | grep -q 'data:image/png'
+
+# /stage-display 는 리다이렉트(3xx) 또는 위치 헤더
+STAGE_CODE="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/stage-display")"
+test "$STAGE_CODE" = "302" -o "$STAGE_CODE" = "301"
+
+echo "==> 8) JSON 백업 파일 확인"
 test -f "$SMARTQ_DATA_DIR/cuesheet.json"
 ls "$SMARTQ_DATA_DIR/backups"/cuesheet_*.json >/dev/null
 

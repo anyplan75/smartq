@@ -6,6 +6,7 @@
  */
 
 import 'dotenv/config';
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,12 +48,46 @@ function main(): void {
   const store = new CueSheetStore(backup);
   const clients = new ClientRegistry();
   const engine = new HubEngine(clients, store, PORT);
+  const mediaDir = process.env.SMARTQ_MEDIA_DIR || path.join(DATA_DIR, 'media');
+  fs.mkdirSync(mediaDir, { recursive: true });
 
   app.get('/health', (_req, res) => {
     res.json({ ok: true, service: 'smartq-hub', port: PORT });
   });
 
-  app.use('/api', createApiRouter(engine, store));
+  // 내장 미디어 파일 서빙
+  app.use('/media', express.static(mediaDir));
+
+  /**
+   * 사회자/무대 전체화면 디스플레이
+   * 개발: Vite(#/stage)로, 운영: 정적 빌드(#/stage)로 안내
+   */
+  app.get('/stage-display', (req, res) => {
+    const ui =
+      process.env.SMARTQ_HUB_UI_URL ||
+      (fs.existsSync(path.join(ROOT, 'dist-hub/index.html'))
+        ? ''
+        : 'http://127.0.0.1:5173');
+    if (ui) {
+      res.redirect(`${ui.replace(/\/$/, '')}/#/stage`);
+      return;
+    }
+    res.redirect('/#/stage');
+  });
+
+  const hubDist = path.join(ROOT, 'dist-hub');
+  if (fs.existsSync(hubDist)) {
+    app.use(express.static(hubDist));
+  }
+
+  app.use(
+    '/api',
+    createApiRouter(engine, store, {
+      dataDir: DATA_DIR,
+      mediaDir,
+      publicBaseUrl: process.env.SMARTQ_PUBLIC_BASE_URL,
+    }),
+  );
 
   const server = http.createServer(app);
   const wss = new WebSocketServer({ server, path: '/ws' });

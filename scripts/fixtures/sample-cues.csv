@@ -1,0 +1,6 @@
+order,memo,part,durationSec
+1,하우스 오픈,LIGHTING,5
+2,인트로 BGM,AUDIO,8
+3,오프닝 영상,VIDEO,12
+4,환영 자막,SUBTITLE,4
+5,무대 콜,INTERCOM,3

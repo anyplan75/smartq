@@ -1,8 +1,8 @@
 /**
- * 렌더러에 최소한의 브릿지만 노출 (보안: nodeIntegration 끔)
+ * 렌더러 브릿지: 모니터 목록·출력창 열기
  */
 
-import { contextBridge } from 'electron';
+import { contextBridge, ipcRenderer } from 'electron';
 
 contextBridge.exposeInMainWorld('smartq', {
   platform: process.platform,
@@ -11,4 +11,7 @@ contextBridge.exposeInMainWorld('smartq', {
     chrome: process.versions.chrome,
     node: process.versions.node,
   },
+  listDisplays: () => ipcRenderer.invoke('smartq:listDisplays'),
+  openOutputWindow: (displayId: number) =>
+    ipcRenderer.invoke('smartq:openOutputWindow', displayId),
 });
