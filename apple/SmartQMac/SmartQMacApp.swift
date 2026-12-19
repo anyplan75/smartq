@@ -5,8 +5,9 @@ struct SmartQMacApp: App {
     var body: some Scene {
         WindowGroup {
             ControllerScreen()
-                .frame(minWidth: 720, minHeight: 480)
+                .preferredColorScheme(.dark)
+                .frame(minWidth: 1100, minHeight: 700)
         }
-        .defaultSize(width: 900, height: 640)
+        .defaultSize(width: 1280, height: 800)
     }
 }

@@ -8,14 +8,16 @@
   "scripts": {
     "dev:server": "tsx watch server/index.ts",
     "dev:hub": "vite --config vite.config.ts",
+    "dev:proto": "npm --prefix ui-prototype run dev",
     "dev:electron": "tsx electron/main.ts",
     "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:hub\"",
     "build:hub": "vite build --config vite.config.ts",
+    "build:proto": "npm --prefix ui-prototype run build",
     "build:server": "tsc -p tsconfig.server.json",
     "build:electron": "tsc -p tsconfig.electron.json",
     "build": "npm run build:hub && npm run build:server && npm run build:electron",
     "start:server": "node dist-server/server/index.js",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.electron.json --noEmit && npm --prefix ui-prototype run typecheck",
     "verify": "bash scripts/verify.sh",
     "test:protocol": "tsx scripts/verify-protocol.ts",
     "test:sdk": "tsx scripts/verify-sdk.ts"
