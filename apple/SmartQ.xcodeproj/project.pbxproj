@@ -1,0 +1,482 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		30E2D9EBCCEBDCCD40346044 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */; };
+		43F10CB8001BAA5414B56E84 /* ShowClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */; };
+		4BB6C4C8B70EF61C76CF8B54 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9F818567B9C876B71DA4E264 /* PrivacyInfo.xcprivacy */; };
+		58D303FA46329DCC2573B448 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CD3FF4F1ED550E1CDE841F21 /* PrivacyInfo.xcprivacy */; };
+		7AA8DC1E36B1BEE5B55E39AE /* PartClientScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */; };
+		874C40EF1E94DFF3FF34AA0D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F940675A0630E772257043D4 /* Assets.xcassets */; };
+		9485932BD7A3F99F0771DFCA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1B331E4234DAA693FBE6B21D /* Assets.xcassets */; };
+		986546283934E877DB7EF92A /* HubHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3772A53908C9957932F81F19 /* HubHTTP.swift */; };
+		A05F608E4370A10372C5F05B /* SmartQApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256BA5D3A563C536D93D106E /* SmartQApp.swift */; };
+		BA52A88E3C1E3585D2619440 /* HubHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3772A53908C9957932F81F19 /* HubHTTP.swift */; };
+		BE61C9D0991E997B0D5D456C /* ControllerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD9BABCBECF998973C8218A /* ControllerScreen.swift */; };
+		E4F5E1AAA4AB662A20A049C9 /* ShowClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */; };
+		E7097B7973583A5C77917108 /* SmartQMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D123D78998FA91FCCA04724 /* SmartQMacApp.swift */; };
+		ED113968D0C9EC0FBD8F2E69 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1B331E4234DAA693FBE6B21D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		256BA5D3A563C536D93D106E /* SmartQApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartQApp.swift; sourceTree = "<group>"; };
+		281355212837E24142E15EA0 /* SmartQ.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SmartQ.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2D123D78998FA91FCCA04724 /* SmartQMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartQMacApp.swift; sourceTree = "<group>"; };
+		3772A53908C9957932F81F19 /* HubHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubHTTP.swift; sourceTree = "<group>"; };
+		4FD9BABCBECF998973C8218A /* ControllerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerScreen.swift; sourceTree = "<group>"; };
+		9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowClient.swift; sourceTree = "<group>"; };
+		9F818567B9C876B71DA4E264 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CD3FF4F1ED550E1CDE841F21 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartClientScreen.swift; sourceTree = "<group>"; };
+		F5B588DD6928B89B46592DB0 /* SmartQMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartQMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F940675A0630E772257043D4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		24669B002727AC68E680A690 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */,
+				3772A53908C9957932F81F19 /* HubHTTP.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		613249F6D7085D9352C7F148 /* smartq */ = {
+			isa = PBXGroup;
+			children = (
+				974BBA6616CDE76C57AE9C7B /* sdk */,
+			);
+			name = smartq;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		7DA685C353ECBDE9092A7E1C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				281355212837E24142E15EA0 /* SmartQ.app */,
+				F5B588DD6928B89B46592DB0 /* SmartQMac.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9690E08EA0BDBF6C53387F24 = {
+			isa = PBXGroup;
+			children = (
+				24669B002727AC68E680A690 /* Shared */,
+				B25B3D69FAC66C83C935ECE7 /* SmartQ */,
+				613249F6D7085D9352C7F148 /* smartq */,
+				FFE5C972CCA9690AC0452490 /* SmartQMac */,
+				7DA685C353ECBDE9092A7E1C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		974BBA6616CDE76C57AE9C7B /* sdk */ = {
+			isa = PBXGroup;
+			children = (
+				9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */,
+			);
+			path = sdk;
+			sourceTree = "<group>";
+		};
+		B25B3D69FAC66C83C935ECE7 /* SmartQ */ = {
+			isa = PBXGroup;
+			children = (
+				1B331E4234DAA693FBE6B21D /* Assets.xcassets */,
+				D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */,
+				CD3FF4F1ED550E1CDE841F21 /* PrivacyInfo.xcprivacy */,
+				256BA5D3A563C536D93D106E /* SmartQApp.swift */,
+			);
+			path = SmartQ;
+			sourceTree = "<group>";
+		};
+		FFE5C972CCA9690AC0452490 /* SmartQMac */ = {
+			isa = PBXGroup;
+			children = (
+				F940675A0630E772257043D4 /* Assets.xcassets */,
+				4FD9BABCBECF998973C8218A /* ControllerScreen.swift */,
+				9F818567B9C876B71DA4E264 /* PrivacyInfo.xcprivacy */,
+				2D123D78998FA91FCCA04724 /* SmartQMacApp.swift */,
+			);
+			path = SmartQMac;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		2728DC074519C33C4B648732 /* SmartQ */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6AAB7F36849C358429853A55 /* Build configuration list for PBXNativeTarget "SmartQ" */;
+			buildPhases = (
+				50B171B5F11AFE8C9D68BD99 /* Sources */,
+				AFEB49F0263B68AFB8189E70 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SmartQ;
+			packageProductDependencies = (
+			);
+			productName = SmartQ;
+			productReference = 281355212837E24142E15EA0 /* SmartQ.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5BD7A006A891FB05E6FDDAC4 /* SmartQMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CE1F604283131CDC021D96CE /* Build configuration list for PBXNativeTarget "SmartQMac" */;
+			buildPhases = (
+				E2DE38E52A1AF92933DE1972 /* Sources */,
+				023FCF833565867298785879 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SmartQMac;
+			packageProductDependencies = (
+			);
+			productName = SmartQMac;
+			productReference = F5B588DD6928B89B46592DB0 /* SmartQMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		281F8B8FA7133926A854E56B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					2728DC074519C33C4B648732 = {
+						DevelopmentTeam = ZJYZ656BL8;
+						ProvisioningStyle = Automatic;
+					};
+					5BD7A006A891FB05E6FDDAC4 = {
+						DevelopmentTeam = ZJYZ656BL8;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 5B4BC2F78ED9340A632E8223 /* Build configuration list for PBXProject "SmartQ" */;
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				ko,
+			);
+			mainGroup = 9690E08EA0BDBF6C53387F24;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7DA685C353ECBDE9092A7E1C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				2728DC074519C33C4B648732 /* SmartQ */,
+				5BD7A006A891FB05E6FDDAC4 /* SmartQMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		023FCF833565867298785879 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				874C40EF1E94DFF3FF34AA0D /* Assets.xcassets in Resources */,
+				4BB6C4C8B70EF61C76CF8B54 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AFEB49F0263B68AFB8189E70 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9485932BD7A3F99F0771DFCA /* Assets.xcassets in Resources */,
+				58D303FA46329DCC2573B448 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		50B171B5F11AFE8C9D68BD99 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				30E2D9EBCCEBDCCD40346044 /* AppSettings.swift in Sources */,
+				BA52A88E3C1E3585D2619440 /* HubHTTP.swift in Sources */,
+				7AA8DC1E36B1BEE5B55E39AE /* PartClientScreen.swift in Sources */,
+				E4F5E1AAA4AB662A20A049C9 /* ShowClient.swift in Sources */,
+				A05F608E4370A10372C5F05B /* SmartQApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2DE38E52A1AF92933DE1972 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED113968D0C9EC0FBD8F2E69 /* AppSettings.swift in Sources */,
+				BE61C9D0991E997B0D5D456C /* ControllerScreen.swift in Sources */,
+				986546283934E877DB7EF92A /* HubHTTP.swift in Sources */,
+				43F10CB8001BAA5414B56E84 /* ShowClient.swift in Sources */,
+				E7097B7973583A5C77917108 /* SmartQMacApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		402027F38750A6EC48DB6334 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SmartQMac/SmartQMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SmartQMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anyplan75.smartq.mac;
+				PRODUCT_NAME = SmartQ;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		562B9BDA3DD24EE770D46C5C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = SmartQMac/SmartQMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SmartQMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anyplan75.smartq.mac;
+				PRODUCT_NAME = SmartQ;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		62A41722DCAA6DC0C558FF52 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = ZJYZ656BL8;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		8F70F56A6B1B9D9624E6D185 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SmartQ/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anyplan75.smartq;
+				PRODUCT_NAME = SmartQ;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		95BAC41E85F850D75524A293 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SmartQ/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.anyplan75.smartq;
+				PRODUCT_NAME = SmartQ;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B3A3CE48FB29D74D3793EECD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = ZJYZ656BL8;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5B4BC2F78ED9340A632E8223 /* Build configuration list for PBXProject "SmartQ" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B3A3CE48FB29D74D3793EECD /* Debug */,
+				62A41722DCAA6DC0C558FF52 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6AAB7F36849C358429853A55 /* Build configuration list for PBXNativeTarget "SmartQ" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				95BAC41E85F850D75524A293 /* Debug */,
+				8F70F56A6B1B9D9624E6D185 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CE1F604283131CDC021D96CE /* Build configuration list for PBXNativeTarget "SmartQMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				402027F38750A6EC48DB6334 /* Debug */,
+				562B9BDA3DD24EE770D46C5C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 281F8B8FA7133926A854E56B /* Project object */;
+}

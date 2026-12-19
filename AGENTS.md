@@ -26,8 +26,25 @@
 | `sdk/show-client.ts` | TS 파트 클라이언트 SDK |
 | `sdk/ShowClient.swift` | Swift 파트 클라이언트 SDK |
 | `hub` `#/sim` | 4파트 시뮬레이터 UI |
+| `apple/` | 네이티브 앱 (xcodegen) — iOS Universal + Mac |
 | `secrets/` · `.env` | 민감정보·`SMARTQ_AI_API_KEY` (코드에 직접 넣지 않음) |
 | `scripts/verify.sh` | 터미널 검증 |
+| `scripts/ios-testflight-upload.sh` · `mac-testflight-upload.sh` | TestFlight 업로드 |
+
+## 네이티브 앱 번들 ID
+
+| 타깃 | 번들 ID |
+| --- | --- |
+| iPhone+iPad | `com.anyplan75.smartq` |
+| Mac | `com.anyplan75.smartq.mac` |
+
+```bash
+cd apple && xcodegen generate && open SmartQ.xcodeproj
+./scripts/ios-testflight-upload.sh
+./scripts/mac-testflight-upload.sh
+```
+
+ASC API 키·서명 키체인은 `~/.appstoreconnect/` (커밋 금지).
 
 ## 작업 규칙
 

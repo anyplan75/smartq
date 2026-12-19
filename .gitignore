@@ -7,6 +7,9 @@ dist-hub/
 dist-server/
 dist-electron/
 release/
+build/
+apple/**/xcuserdata/
+EXE/
 
 # 환경/비밀 (절대 커밋 금지)
 .env
