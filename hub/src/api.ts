@@ -1,4 +1,4 @@
-import type { HubStatus } from '../../shared/types';
+import type { Cue, HubStatus, ShowMode } from '../../shared/types';
 
 const token = import.meta.env.VITE_SMARTQ_HUB_TOKEN as string | undefined;
 
@@ -11,7 +11,14 @@ function headers(): HeadersInit {
 async function parse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(text || res.statusText);
+    let msg = text || res.statusText;
+    try {
+      const j = JSON.parse(text) as { error?: string };
+      if (j.error) msg = j.error;
+    } catch {
+      /* plain text */
+    }
+    throw new Error(msg);
   }
   return res.json() as Promise<T>;
 }
@@ -20,7 +27,7 @@ export async function fetchStatus(): Promise<HubStatus> {
   return parse<HubStatus>(await fetch('/api/status', { headers: headers() }));
 }
 
-export async function postGo(cueId?: string): Promise<unknown> {
+export async function postGo(cueId?: string): Promise<{ ok: boolean; goLockSec: number }> {
   return parse(
     await fetch('/api/go', {
       method: 'POST',
@@ -49,6 +56,118 @@ export async function postGoto(cueId: string): Promise<unknown> {
     await fetch(`/api/goto/${encodeURIComponent(cueId)}`, {
       method: 'POST',
       headers: headers(),
+    }),
+  );
+}
+
+export async function postUndo(): Promise<HubStatus> {
+  return parse(await fetch('/api/undo', { method: 'POST', headers: headers() }));
+}
+
+export async function postMode(mode: ShowMode): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/mode', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ mode }),
+    }),
+  );
+}
+
+export async function postOffset(minutes: -5 | -1 | 1 | 5): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/offset', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ minutes }),
+    }),
+  );
+}
+
+export async function postAutoFollow(paused: boolean): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/auto-follow', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ paused }),
+    }),
+  );
+}
+
+export async function postGoLockSec(goLockSec: number): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/settings', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ goLockSec }),
+    }),
+  );
+}
+
+export async function postSkip(cueId: string, skipped = true): Promise<HubStatus> {
+  return parse(
+    await fetch(`/api/skip/${encodeURIComponent(cueId)}`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ skipped }),
+    }),
+  );
+}
+
+export async function postReorder(orderedIds: string[]): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/reorder', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ orderedIds }),
+    }),
+  );
+}
+
+export async function postAddCue(partial?: Partial<Cue>): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/cues', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify(partial ?? {}),
+    }),
+  );
+}
+
+export async function putCue(cue: Cue): Promise<HubStatus> {
+  return parse(
+    await fetch(`/api/cues/${encodeURIComponent(cue.id)}`, {
+      method: 'PUT',
+      headers: headers(),
+      body: JSON.stringify(cue),
+    }),
+  );
+}
+
+export async function deleteCue(cueId: string): Promise<HubStatus> {
+  return parse(
+    await fetch(`/api/cues/${encodeURIComponent(cueId)}`, {
+      method: 'DELETE',
+      headers: headers(),
+    }),
+  );
+}
+
+export async function postSplit(cueId: string): Promise<HubStatus> {
+  return parse(
+    await fetch(`/api/cues/${encodeURIComponent(cueId)}/split`, {
+      method: 'POST',
+      headers: headers(),
+    }),
+  );
+}
+
+export async function postMerge(cueIdA: string, cueIdB: string): Promise<HubStatus> {
+  return parse(
+    await fetch('/api/cues/merge', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ cueIdA, cueIdB }),
     }),
   );
 }
