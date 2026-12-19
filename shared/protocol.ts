@@ -1,0 +1,176 @@
+/**
+ * SmartQ WebSocket 통신 규격
+ * 모든 메시지는 JSON 한 줄(객체)입니다. 인터넷 없이 로컬망에서만 사용합니다.
+ */
+
+import type { Cue, CuePart, DefaultSafeState } from './types.js';
+import { DEFAULT_SAFE_STATE } from './types.js';
+
+/** 하트비트 주기: 클라이언트가 2초마다 보냄 */
+export const HEARTBEAT_INTERVAL_MS = 2000;
+/** 하트비트 미응답 판정: 6초 동안 없으면 OFFLINE */
+export const HEARTBEAT_TIMEOUT_MS = 6000;
+/** GO 실행 시각 = 허브 시각 + 200ms (네트워크 지연 흡수) */
+export const GO_LEAD_MS = 200;
+/** ACK 미수신 경고 임계값 */
+export const ACK_TIMEOUT_MS = 500;
+/** STANDBY를 보내는 시점(초 전) */
+export const STANDBY_LEAD_SECONDS = [30, 10] as const;
+
+export type MessageType =
+  | 'REGISTER'
+  | 'HEARTBEAT'
+  | 'TIME_SYNC_REQ'
+  | 'TIME_SYNC_RES'
+  | 'STANDBY'
+  | 'GO'
+  | 'ACK'
+  | 'PANIC'
+  | 'DEFAULT_SAFE_STATE'
+  | 'CUE_SHEET_UPDATE'
+  | 'ERROR';
+
+interface BaseMessage {
+  type: MessageType;
+  /** 허브 또는 클라이언트가 만든 메시지 ID */
+  msgId: string;
+  /** 보낸 쪽의 로컬 시각(ms, epoch) */
+  sentAt: number;
+}
+
+/** 클라이언트가 허브에 등록 */
+export interface RegisterMessage extends BaseMessage {
+  type: 'REGISTER';
+  clientId: string;
+  part: CuePart;
+  name: string;
+}
+
+/** 주기적 생존 신호 (2초) */
+export interface HeartbeatMessage extends BaseMessage {
+  type: 'HEARTBEAT';
+  clientId: string;
+}
+
+/** 클라이언트가 시계 보정 요청 */
+export interface TimeSyncReqMessage extends BaseMessage {
+  type: 'TIME_SYNC_REQ';
+  clientId: string;
+  clientTimeMs: number;
+}
+
+/**
+ * 허브가 시계 보정 응답
+ * clockOffset = hubTime - clientTime (클라이언트가 hubTime ≈ local + offset 로 맞춤)
+ */
+export interface TimeSyncResMessage extends BaseMessage {
+  type: 'TIME_SYNC_RES';
+  clientId: string;
+  hubTimeMs: number;
+  clientTimeMs: number;
+  clockOffsetMs: number;
+}
+
+/** 예정 큐 N초 전 예고 (30초·10초) */
+export interface StandbyMessage extends BaseMessage {
+  type: 'STANDBY';
+  cue: Cue;
+  secondsBefore: number;
+  hubTimeMs: number;
+}
+
+/**
+ * 실행 명령
+ * executeAt = 허브 시각 + GO_LEAD_MS(200ms)
+ */
+export interface GoMessage extends BaseMessage {
+  type: 'GO';
+  cue: Cue;
+  executeAt: number;
+  hubTimeMs: number;
+}
+
+/** 클라이언트가 GO/PANIC 수신을 확인 */
+export interface AckMessage extends BaseMessage {
+  type: 'ACK';
+  clientId: string;
+  /** 응답 대상 메시지 ID (GO/PANIC의 msgId) */
+  refMsgId: string;
+  cueId?: string;
+  ok: boolean;
+  detail?: string;
+}
+
+/** 긴급 정지 → 기본 안전 상태 */
+export interface PanicMessage extends BaseMessage {
+  type: 'PANIC';
+  hubTimeMs: number;
+  reason?: string;
+}
+
+/** 패닉 직후 허브가 브로드캐스트하는 안전 상태 스냅샷 */
+export interface DefaultSafeStateMessage extends BaseMessage {
+  type: 'DEFAULT_SAFE_STATE';
+  state: DefaultSafeState;
+  hubTimeMs: number;
+}
+
+/** 큐시트 변경 알림 (선택) */
+export interface CueSheetUpdateMessage extends BaseMessage {
+  type: 'CUE_SHEET_UPDATE';
+  updatedAt: string;
+}
+
+export interface ErrorMessage extends BaseMessage {
+  type: 'ERROR';
+  code: string;
+  message: string;
+}
+
+export type ProtocolMessage =
+  | RegisterMessage
+  | HeartbeatMessage
+  | TimeSyncReqMessage
+  | TimeSyncResMessage
+  | StandbyMessage
+  | GoMessage
+  | AckMessage
+  | PanicMessage
+  | DefaultSafeStateMessage
+  | CueSheetUpdateMessage
+  | ErrorMessage;
+
+export { DEFAULT_SAFE_STATE };
+
+/** 안전한 메시지 ID 생성 */
+export function createMsgId(prefix = 'm'): string {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** JSON 문자열 → 프로토콜 메시지 (형식 검사) */
+export function parseProtocolMessage(raw: string): ProtocolMessage {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    throw new Error('JSON 파싱 실패');
+  }
+  if (!data || typeof data !== 'object') {
+    throw new Error('메시지는 객체여야 합니다');
+  }
+  const msg = data as Partial<ProtocolMessage>;
+  if (!msg.type || typeof msg.type !== 'string') {
+    throw new Error('type 필드가 필요합니다');
+  }
+  if (!msg.msgId || typeof msg.msgId !== 'string') {
+    throw new Error('msgId 필드가 필요합니다');
+  }
+  if (typeof msg.sentAt !== 'number') {
+    throw new Error('sentAt 필드가 필요합니다');
+  }
+  return msg as ProtocolMessage;
+}
+
+export function serializeMessage(msg: ProtocolMessage): string {
+  return JSON.stringify(msg);
+}

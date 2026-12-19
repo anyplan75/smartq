@@ -1,0 +1,148 @@
+/**
+ * SmartQ 중앙 허브 서버
+ * - Express HTTP (제어 API)
+ * - WebSocket (REGISTER / HEARTBEAT / TIME_SYNC / STANDBY / GO / ACK / PANIC)
+ * - 기본 포트 8080, 로컬망 단독 동작
+ */
+
+import 'dotenv/config';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import { WebSocketServer, type WebSocket } from 'ws';
+import {
+  createMsgId,
+  parseProtocolMessage,
+  type ProtocolMessage,
+} from '../shared/protocol.js';
+import { CueSheetBackup } from './backup.js';
+import { ClientRegistry } from './clients.js';
+import { CueSheetStore } from './cuesheet-store.js';
+import { HubEngine } from './hub-engine.js';
+import { createApiRouter } from './routes.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+const PORT = Number(process.env.SMARTQ_PORT || 8080);
+const HOST = process.env.SMARTQ_HOST || '0.0.0.0';
+const DATA_DIR = process.env.SMARTQ_DATA_DIR || path.join(ROOT, 'data');
+const HUB_TOKEN = process.env.SMARTQ_HUB_TOKEN || '';
+
+function main(): void {
+  const app = express();
+  app.use(express.json({ limit: '2mb' }));
+
+  // 민감 API 보호 (토큰이 설정된 경우에만)
+  app.use('/api', (req, res, next) => {
+    if (!HUB_TOKEN) return next();
+    const header = req.header('x-smartq-token') || '';
+    const query = typeof req.query.token === 'string' ? req.query.token : '';
+    if (header === HUB_TOKEN || query === HUB_TOKEN) return next();
+    res.status(401).json({ ok: false, error: '인증 토큰이 필요합니다' });
+  });
+
+  const backup = new CueSheetBackup(DATA_DIR);
+  const store = new CueSheetStore(backup);
+  const clients = new ClientRegistry();
+  const engine = new HubEngine(clients, store, PORT);
+
+  app.get('/health', (_req, res) => {
+    res.json({ ok: true, service: 'smartq-hub', port: PORT });
+  });
+
+  app.use('/api', createApiRouter(engine, store));
+
+  const server = http.createServer(app);
+  const wss = new WebSocketServer({ server, path: '/ws' });
+
+  wss.on('connection', (socket: WebSocket) => {
+    socket.on('message', (data) => {
+      try {
+        const raw = typeof data === 'string' ? data : data.toString('utf8');
+        const msg = parseProtocolMessage(raw);
+        handleWsMessage(socket, msg, clients, engine);
+      } catch (err) {
+        const errorMsg: ProtocolMessage = {
+          type: 'ERROR',
+          msgId: createMsgId('err'),
+          sentAt: Date.now(),
+          code: 'BAD_MESSAGE',
+          message: err instanceof Error ? err.message : String(err),
+        };
+        socket.send(JSON.stringify(errorMsg));
+      }
+    });
+
+    socket.on('close', () => {
+      clients.removeSocket(socket);
+    });
+  });
+
+  engine.start();
+
+  server.listen(PORT, HOST, () => {
+    console.log(`[SmartQ] 허브 서버 시작 http://${HOST}:${PORT}`);
+    console.log(`[SmartQ] WebSocket ws://${HOST}:${PORT}/ws`);
+    console.log(`[SmartQ] 데이터 ${backup.getDataFilePath()}`);
+    console.log(`[SmartQ] 로컬망 단독 모드 (인터넷 불필요)`);
+  });
+
+  const shutdown = () => {
+    console.log('[SmartQ] 종료 중...');
+    engine.stop();
+    wss.close();
+    server.close(() => process.exit(0));
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
+
+function handleWsMessage(
+  socket: WebSocket,
+  msg: ProtocolMessage,
+  clients: ClientRegistry,
+  engine: HubEngine,
+): void {
+  switch (msg.type) {
+    case 'REGISTER': {
+      const info = clients.register(socket, msg);
+      socket.send(
+        JSON.stringify({
+          type: 'TIME_SYNC_RES',
+          msgId: createMsgId('ts'),
+          sentAt: Date.now(),
+          clientId: info.clientId,
+          hubTimeMs: Date.now(),
+          clientTimeMs: msg.sentAt,
+          clockOffsetMs: Date.now() - msg.sentAt,
+        } satisfies ProtocolMessage),
+      );
+      break;
+    }
+    case 'HEARTBEAT':
+      clients.heartbeat(msg.clientId);
+      break;
+    case 'TIME_SYNC_REQ': {
+      const res = clients.handleTimeSync(msg);
+      socket.send(JSON.stringify(res));
+      break;
+    }
+    case 'ACK':
+      engine.handleAck(msg);
+      break;
+    default: {
+      const errorMsg: ProtocolMessage = {
+        type: 'ERROR',
+        msgId: createMsgId('err'),
+        sentAt: Date.now(),
+        code: 'UNSUPPORTED',
+        message: `서버가 수신하지 않는 타입: ${msg.type}`,
+      };
+      socket.send(JSON.stringify(errorMsg));
+    }
+  }
+}
+
+main();

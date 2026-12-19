@@ -1,0 +1,33 @@
+# SmartQ — 에이전트 안내
+
+## 시작 시 읽기 (토큰 절약)
+
+1. `AGENTS.md` (이 파일)
+2. `작업인계.md`
+3. `작업일지.md` **맨 위 2~3개만**
+4. `전체구조안내서.md`는 **필요한 절만** grep/부분 읽기
+
+금지: `node_modules/`, `dist*/`, `data/backups/` 전체, 비밀 파일(`.env`) 내용 출력.
+
+## 프로젝트 한 줄
+
+맥 중앙 허브(Electron + React + TypeScript + Vite)가 로컬망에서 쇼 큐를 통제하고, Node Express + WebSocket(기본 포트 **8080**)으로 파트 클라이언트와 JSON 프로토콜을 주고받습니다. 인터넷 없이 동작합니다.
+
+## 핵심 경로
+
+| 경로 | 역할 |
+| --- | --- |
+| `shared/protocol.ts` | WS 메시지 규격 (REGISTER, HEARTBEAT, TIME_SYNC, STANDBY, GO, ACK, PANIC…) |
+| `shared/types.ts` | 큐시트·클라이언트·DEFAULT_SAFE_STATE |
+| `server/` | Express HTTP API + ws 허브 엔진 + JSON 백업 |
+| `hub/` | React 허브 UI |
+| `electron/` | 맥 허브 셸 |
+| `secrets/` · `.env` | 민감정보 (코드에 직접 넣지 않음) |
+| `scripts/verify.sh` | 터미널 검증 |
+
+## 작업 규칙
+
+- 한국어 설명·주석·문서
+- 새 비밀은 `.env` / `secrets/` 분리, `.gitignore` 확인
+- 구조가 바뀌면 `전체구조안내서.md` 갱신
+- 끝나면 `작업인계.md` · `작업일지.md` 갱신 후 PR/푸시
