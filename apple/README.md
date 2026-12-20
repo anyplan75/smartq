@@ -21,11 +21,13 @@ open SmartQ.xcodeproj
 
 ## 역할
 
-- **iOS** (`SmartQ`): 탭 3개 — 현장 제어(엄지 GO·PANIC 기둥) / 무대 타이머 / 파트 클라이언트(`ShowClient`)
-- **Mac** (`SmartQMac`): 프로 관제 UI — 큐시트·모니터·GO 1.5s 잠금·PANIC 0.8s hold·긴급메시지, 허브 HTTP 연동
+- **iOS** (`SmartQ`): 현장 GO/모니터 — 탭 3개(현장 제어 / 무대 타이머 / 파트 클라이언트)
+- **Mac** (`SmartQMac`): **허브+GO 단일 앱** — 내장 Node 허브 서버 + 관제 WebView(큐 추가·AI·GO)
+
+Archive 전: `../scripts/sync-hub-bundle-for-mac.sh` (TF 스크립트가 자동 실행)
 
 SDK 원본은 `../sdk/ShowClient.swift`를 프로젝트에 포함합니다.
-버전: Marketing `1.0.1` · Build `2`
+버전: Marketing `1.1.0` · Build `3`
 
 ## TestFlight
 
