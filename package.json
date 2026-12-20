@@ -1,6 +1,6 @@
 {
   "name": "smartq",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "SmartQ 통합 쇼 컨트롤 중앙 허브",
   "type": "module",
@@ -16,6 +16,7 @@
     "build:server": "tsc -p tsconfig.server.json",
     "build:electron": "tsc -p tsconfig.electron.json",
     "build": "npm run build:hub && npm run build:server && npm run build:electron",
+    "build:mac-hub": "bash scripts/package-mac-hub.sh",
     "start:server": "node dist-server/server/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.electron.json --noEmit && npm --prefix ui-prototype run typecheck",
     "verify": "bash scripts/verify.sh",
@@ -46,8 +47,52 @@
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.0",
     "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vite": "^6.0.6"
+  },
+  "build": {
+    "appId": "com.anyplan75.smartq.hub",
+    "productName": "SmartQ Hub",
+    "copyright": "Copyright © anyplan75",
+    "directories": {
+      "output": "release",
+      "buildResources": "electron/build-resources"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "dist-hub/**/*",
+      "dist-server/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "dist-server/**/*",
+      "dist-hub/**/*"
+    ],
+    "extraMetadata": {
+      "main": "dist-electron/main.js"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "electron/entitlements.mac.plist",
+      "entitlementsInherit": "electron/entitlements.mac.plist",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "SmartQ 허브가 같은 로컬망의 파트 기기와 통신합니다.",
+        "NSBonjourServices": []
+      },
+      "artifactName": "SmartQ-Hub-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "SmartQ Hub ${version}"
+    },
+    "npmRebuild": false
   }
 }

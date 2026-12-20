@@ -3,13 +3,14 @@
  * - Express HTTP (제어 API)
  * - WebSocket (REGISTER / HEARTBEAT / TIME_SYNC / STANDBY / GO / ACK / PANIC)
  * - 기본 포트 8080, 로컬망 단독 동작
+ * - Electron 패키지에서도 startHubServer()로 같은 프로세스로 기동 가능
  */
 
 import 'dotenv/config';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import express from 'express';
 import { WebSocketServer, type WebSocket } from 'ws';
 import {
@@ -23,19 +24,40 @@ import { CueSheetStore } from './cuesheet-store.js';
 import { HubEngine } from './hub-engine.js';
 import { createApiRouter } from './routes.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-const PORT = Number(process.env.SMARTQ_PORT || 8080);
-const HOST = process.env.SMARTQ_HOST || '0.0.0.0';
-const DATA_DIR = process.env.SMARTQ_DATA_DIR || path.join(ROOT, 'data');
-const HUB_TOKEN = process.env.SMARTQ_HUB_TOKEN || '';
+/** 프로젝트 루트 (tsx: server/ · 빌드: dist-server/server/ · 패키지: SMARTQ_ROOT) */
+export function resolveHubRoot(): string {
+  if (process.env.SMARTQ_ROOT) return process.env.SMARTQ_ROOT;
+  const norm = __dirname.replace(/\\/g, '/');
+  if (norm.endsWith('/dist-server/server')) {
+    return path.resolve(__dirname, '../..');
+  }
+  return path.resolve(__dirname, '..');
+}
 
-function main(): void {
+export interface HubServerHandle {
+  port: number;
+  host: string;
+  dataDir: string;
+  close: () => Promise<void>;
+}
+
+/**
+ * 허브 HTTP+WS 서버를 시작합니다. Electron·CLI 공통 진입점.
+ */
+export async function startHubServer(): Promise<HubServerHandle> {
+  const ROOT = resolveHubRoot();
+  const PORT = Number(process.env.SMARTQ_PORT || 8080);
+  const HOST = process.env.SMARTQ_HOST || '0.0.0.0';
+  const DATA_DIR =
+    process.env.SMARTQ_DATA_DIR || path.join(ROOT, 'data');
+  const HUB_TOKEN = process.env.SMARTQ_HUB_TOKEN || '';
+
   const app = express();
   app.use(express.json({ limit: '2mb' }));
 
-  // 민감 API 보호 (토큰이 설정된 경우에만)
   app.use('/api', (req, res, next) => {
     if (!HUB_TOKEN) return next();
     const header = req.header('x-smartq-token') || '';
@@ -55,13 +77,8 @@ function main(): void {
     res.json({ ok: true, service: 'smartq-hub', port: PORT });
   });
 
-  // 내장 미디어 파일 서빙
   app.use('/media', express.static(mediaDir));
 
-  /**
-   * 사회자/무대 전체화면 디스플레이
-   * 개발: Vite(#/stage)로, 운영: 정적 빌드(#/stage)로 안내
-   */
   app.get('/stage-display', (req, res) => {
     const ui =
       process.env.SMARTQ_HUB_UI_URL ||
@@ -117,21 +134,27 @@ function main(): void {
 
   engine.start();
 
-  server.listen(PORT, HOST, () => {
-    console.log(`[SmartQ] 허브 서버 시작 http://${HOST}:${PORT}`);
-    console.log(`[SmartQ] WebSocket ws://${HOST}:${PORT}/ws`);
-    console.log(`[SmartQ] 데이터 ${backup.getDataFilePath()}`);
-    console.log(`[SmartQ] 로컬망 단독 모드 (인터넷 불필요)`);
+  await new Promise<void>((resolve, reject) => {
+    server.listen(PORT, HOST, () => resolve());
+    server.on('error', reject);
   });
 
-  const shutdown = () => {
-    console.log('[SmartQ] 종료 중...');
-    engine.stop();
-    wss.close();
-    server.close(() => process.exit(0));
+  console.log(`[SmartQ] 허브 서버 시작 http://${HOST}:${PORT}`);
+  console.log(`[SmartQ] WebSocket ws://${HOST}:${PORT}/ws`);
+  console.log(`[SmartQ] 데이터 ${backup.getDataFilePath()}`);
+  console.log(`[SmartQ] 루트 ${ROOT}`);
+
+  return {
+    port: PORT,
+    host: HOST,
+    dataDir: DATA_DIR,
+    close: () =>
+      new Promise<void>((resolve) => {
+        engine.stop();
+        wss.close();
+        server.close(() => resolve());
+      }),
   };
-  process.on('SIGINT', shutdown);
-  process.on('SIGTERM', shutdown);
 }
 
 function handleWsMessage(
@@ -180,4 +203,21 @@ function handleWsMessage(
   }
 }
 
-main();
+/** CLI로 직접 실행된 경우에만 바로 기동 */
+const isDirectRun =
+  process.argv[1] &&
+  pathToFileURL(path.resolve(process.argv[1])).href === pathToFileURL(__filename).href;
+
+if (isDirectRun) {
+  startHubServer().catch((err) => {
+    console.error('[SmartQ] 서버 기동 실패', err);
+    process.exit(1);
+  });
+
+  const shutdown = () => {
+    console.log('[SmartQ] 종료 중...');
+    process.exit(0);
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}
