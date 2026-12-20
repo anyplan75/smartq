@@ -36,6 +36,29 @@ fi
 cp "$NODE_BIN" "$DEST/node"
 chmod +x "$DEST/node"
 
+# 샌드박스 부모 앱에서 Process로 띄울 수 있게 inherit entitlements로 서명
+# (Archive/Export 단계에서 배포 인증서로 다시 서명됨)
+NODE_ENTITLEMENTS="$ROOT/apple/SmartQMac/HubNode.entitlements"
+SIGN_ID="${HUB_NODE_CODESIGN_IDENTITY:-}"
+if [[ -z "$SIGN_ID" ]]; then
+  # Apple Distribution 우선, 없으면 Development
+  SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | python3 -c '
+import sys,re
+text=sys.stdin.read()
+for pat in [r"\"(Apple Distribution:[^\"]+)\"", r"\"(Apple Development:[^\"]+)\""]:
+    m=re.search(pat, text)
+    if m:
+        print(m.group(1)); break
+' || true)"
+fi
+if [[ -n "$SIGN_ID" && -f "$NODE_ENTITLEMENTS" ]]; then
+  echo "==> HubBundle/node 코드사인 ($SIGN_ID)"
+  codesign --force --options runtime --sign "$SIGN_ID" --entitlements "$NODE_ENTITLEMENTS" "$DEST/node"
+  codesign -dv --verbose=2 "$DEST/node" 2>&1 | head -8 || true
+else
+  echo "경고: node 서명 신원/entitlements를 찾지 못함 — Archive 시 Xcode 서명을 따릅니다."
+fi
+
 cat > "$DEST/README.txt" <<EOF
 SmartQ HubBundle (맥 단일 앱 내장 허브)
 생성(UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)
