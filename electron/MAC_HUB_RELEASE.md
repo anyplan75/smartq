@@ -22,22 +22,32 @@ git pull origin cursor/pro-control-ui-c4b3
 
 # 서명 키체인 (기존 TestFlight와 동일 관례)
 export SIGNING_KEYCHAIN_PASS="$(tr -d '\n' < ~/.appstoreconnect/signing/.keychain-pass)"
-# Apple 공증용 (환경에 맞게)
-# export APPLE_ID=...
-# export APPLE_APP_SPECIFIC_PASSWORD=...
-# export APPLE_TEAM_ID=ZJYZ656BL8
-# export CSC_NAME="Developer ID Application: ..."
+source ~/.appstoreconnect/signing/unlock.sh
+
+# Developer ID 서명 (접두사 "Developer ID Application:" 넣지 말 것 — electron-builder가 자동 선택)
+export CSC_NAME="JUN CHO (ZJYZ656BL8)"
+export APPLE_TEAM_ID=ZJYZ656BL8
+
+# 공증: ASC API 키(~/.appstoreconnect/private_keys) 또는 APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD
+# export APPLE_API_KEY=...   # AuthKey_….p8 경로
+# export APPLE_API_KEY_ID=...
+# export APPLE_API_ISSUER=...
 
 npm ci || npm install
 npm run build:mac-hub
+
+# (권장) DMG 자체도 공증·스테이플 — 앱은 빌드 중 공증됨
+# xcrun notarytool submit release/SmartQ-Hub-0.1.1-arm64.dmg --key … --key-id … --issuer … --wait
+# xcrun stapler staple release/SmartQ-Hub-0.1.1-arm64.dmg
 ```
 
-산출물: `release/SmartQ-Hub-0.1.1-*.dmg` · `*.zip`
+산출물: `release/SmartQ-Hub-0.1.1-*.dmg` · `*.zip`  
+로컬 배포 복사: `EXE/맥/SmartQ-Hub-맥-0.1.1-arm64.dmg`
 
 ### 배포 경로 (택1)
 
-1. **Developer ID + 공증 + DMG 배포** (내부/현장 맥에 설치) — 권장 1차  
-2. **Mac App Store / TestFlight** — `com.anyplan75.smartq.hub` ASC 앱 레코드가 필요 (API 키로 앱 **생성** 불가 시 ASC 웹에서 생성 후 업로드)
+1. **Developer ID + 공증 + DMG 배포** (내부/현장 맥에 설치) — 권장 1차 · **2026-12-20 완료**  
+2. **Mac App Store / TestFlight** — `com.anyplan75.smartq.hub` ASC 앱 레코드가 필요 (API 키로 앱 **생성** 불가·403 → ASC 웹에서 생성 후 업로드)
 
 기존 TestFlight의 `com.anyplan75.smartq.mac` 은 **현장 제어기**이고, 이 허브 앱과 번들 ID가 다릅니다.
 
