@@ -14,8 +14,8 @@ settings:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ZJYZ656BL8
     CODE_SIGN_STYLE: Automatic
-    CURRENT_PROJECT_VERSION: "1"
-    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "1.1.0"
     ENABLE_PREVIEWS: YES
 targets:
   SmartQ:
@@ -52,8 +52,14 @@ targets:
         excludes:
           - Info.plist
           - "**/*.entitlements"
+          - HubBundle
+          - HubNode.entitlements
       - path: Shared
       - path: ../sdk/ShowClient.swift
+      # XcodeGen 2.x: top-level `resources:` 키가 무시되므로 sources+buildPhase 사용
+      - path: SmartQMac/HubBundle
+        type: folder
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.anyplan75.smartq.mac

@@ -6,6 +6,8 @@ dist/
 dist-hub/
 dist-server/
 dist-electron/
+ui-prototype/dist/
+ui-prototype/node_modules/
 release/
 build/
 apple/**/xcuserdata/
@@ -40,3 +42,7 @@ coverage/
 
 # Electron
 *.asar
+
+# 맥 앱에 넣는 허브 런타임 번들 (scripts/sync-hub-bundle-for-mac.sh 로 생성)
+apple/SmartQMac/HubBundle/**
+!apple/SmartQMac/HubBundle/.gitkeep

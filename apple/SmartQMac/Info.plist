@@ -27,7 +27,9 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>현장 허브(SmartQ)에 연결하기 위해 로컬 네트워크를 사용합니다.</string>
+	<string>SmartQ 허브가 같은 로컬망의 아이패드·파트 기기와 통신합니다.</string>
+	<key>NSIncomingNetworkConnections</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

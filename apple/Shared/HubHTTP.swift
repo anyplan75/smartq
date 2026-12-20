@@ -62,6 +62,49 @@ public final class HubHTTP: @unchecked Sendable {
         return raw as? [String: Any] ?? [:]
     }
 
+    public func undo() async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/undo")
+        return raw as? [String: Any] ?? [:]
+    }
+
+    public func setMode(_ mode: String) async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/mode", body: ["mode": mode])
+        return raw as? [String: Any] ?? [:]
+    }
+
+    public func offset(minutes: Int) async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/offset", body: ["minutes": minutes])
+        return raw as? [String: Any] ?? [:]
+    }
+
+    public func setAutoFollowPaused(_ paused: Bool) async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/auto-follow", body: ["paused": paused])
+        return raw as? [String: Any] ?? [:]
+    }
+
+    public func gotoCue(_ id: String) async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/goto/\(id)")
+        return raw as? [String: Any] ?? [:]
+    }
+
+    public func skipCue(_ id: String, skipped: Bool) async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/skip/\(id)", body: ["skipped": skipped])
+        return raw as? [String: Any] ?? [:]
+    }
+
+    public func jumpCue(_ id: String) async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/jump/\(id)")
+        return raw as? [String: Any] ?? [:]
+    }
+
+    public func stageBanner(text: String, level: String = "urgent") async throws -> [String: Any] {
+        let raw = try await postJSON(
+            path: "api/stage-banner",
+            body: ["text": text, "level": level]
+        )
+        return raw as? [String: Any] ?? [:]
+    }
+
     public func health() async throws -> Bool {
         var req = URLRequest(url: baseURL.appendingPathComponent("health"))
         req.httpMethod = "GET"

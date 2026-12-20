@@ -7,33 +7,57 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01ABBEEDE41E1CD03A6EFF40 /* UnifiedHubScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B7491A7B4581CB5F423371F /* UnifiedHubScreen.swift */; };
+		042B13F81BF3E55F98B6A288 /* HubControllerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625C2A6CA626DBF6ACDE88D8 /* HubControllerModel.swift */; };
 		30E2D9EBCCEBDCCD40346044 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */; };
 		43F10CB8001BAA5414B56E84 /* ShowClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */; };
 		4BB6C4C8B70EF61C76CF8B54 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9F818567B9C876B71DA4E264 /* PrivacyInfo.xcprivacy */; };
+		50A61535A0F986DA445E05A7 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3113C9659789DD0FA01116 /* Theme.swift */; };
 		58D303FA46329DCC2573B448 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CD3FF4F1ED550E1CDE841F21 /* PrivacyInfo.xcprivacy */; };
+		756ED0B785B21A5FCAB1E601 /* StageTimerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBEC28812D65C0D284B8B848 /* StageTimerScreen.swift */; };
+		78607A5BBB9B32BF0508FCB3 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7232524C6B06FF33D9C56100 /* RootTabView.swift */; };
 		7AA8DC1E36B1BEE5B55E39AE /* PartClientScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */; };
+		7E7F03CA35ECA75B99C92284 /* PanicHoldButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1791BF27BFA4336F8ECB74A6 /* PanicHoldButton.swift */; };
 		874C40EF1E94DFF3FF34AA0D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F940675A0630E772257043D4 /* Assets.xcassets */; };
+		8E6BF44E6028BF95112BA7EC /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B3113C9659789DD0FA01116 /* Theme.swift */; };
 		9485932BD7A3F99F0771DFCA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1B331E4234DAA693FBE6B21D /* Assets.xcassets */; };
+		98205E1BC1AB1AD8A7EFFB3E /* HubBundle in Resources */ = {isa = PBXBuildFile; fileRef = 570FE2EB86D4C7D881575F77 /* HubBundle */; };
 		986546283934E877DB7EF92A /* HubHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3772A53908C9957932F81F19 /* HubHTTP.swift */; };
+		9A3F5DEEC88A593208B6782E /* EmbeddedHubServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3A768807B5F63065C623A0 /* EmbeddedHubServer.swift */; };
 		A05F608E4370A10372C5F05B /* SmartQApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 256BA5D3A563C536D93D106E /* SmartQApp.swift */; };
 		BA52A88E3C1E3585D2619440 /* HubHTTP.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3772A53908C9957932F81F19 /* HubHTTP.swift */; };
 		BE61C9D0991E997B0D5D456C /* ControllerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD9BABCBECF998973C8218A /* ControllerScreen.swift */; };
+		C49FD8EC2BC8CEDCAA36A436 /* HubModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1330D98DAC66775D3471EFD /* HubModels.swift */; };
+		D0B9948925D5CC2433173302 /* PanicHoldButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1791BF27BFA4336F8ECB74A6 /* PanicHoldButton.swift */; };
+		D7116CE4B5D9E71C541B81A3 /* HubControllerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625C2A6CA626DBF6ACDE88D8 /* HubControllerModel.swift */; };
+		DFA82476CD6B9125F03E82CD /* HubModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1330D98DAC66775D3471EFD /* HubModels.swift */; };
 		E4F5E1AAA4AB662A20A049C9 /* ShowClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */; };
 		E7097B7973583A5C77917108 /* SmartQMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D123D78998FA91FCCA04724 /* SmartQMacApp.swift */; };
 		ED113968D0C9EC0FBD8F2E69 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */; };
+		F937C9D19BCD65920356925A /* FieldControlScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D45CD14383EF0B6BABCAD6DA /* FieldControlScreen.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		1791BF27BFA4336F8ECB74A6 /* PanicHoldButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicHoldButton.swift; sourceTree = "<group>"; };
 		1B331E4234DAA693FBE6B21D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		256BA5D3A563C536D93D106E /* SmartQApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartQApp.swift; sourceTree = "<group>"; };
 		281355212837E24142E15EA0 /* SmartQ.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SmartQ.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2B3113C9659789DD0FA01116 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		2D123D78998FA91FCCA04724 /* SmartQMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartQMacApp.swift; sourceTree = "<group>"; };
 		3772A53908C9957932F81F19 /* HubHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubHTTP.swift; sourceTree = "<group>"; };
+		4B7491A7B4581CB5F423371F /* UnifiedHubScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedHubScreen.swift; sourceTree = "<group>"; };
 		4FD9BABCBECF998973C8218A /* ControllerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerScreen.swift; sourceTree = "<group>"; };
+		570FE2EB86D4C7D881575F77 /* HubBundle */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HubBundle; path = SmartQMac/HubBundle; sourceTree = SOURCE_ROOT; };
+		5A3A768807B5F63065C623A0 /* EmbeddedHubServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmbeddedHubServer.swift; sourceTree = "<group>"; };
+		625C2A6CA626DBF6ACDE88D8 /* HubControllerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubControllerModel.swift; sourceTree = "<group>"; };
+		7232524C6B06FF33D9C56100 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowClient.swift; sourceTree = "<group>"; };
 		9F818567B9C876B71DA4E264 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B1330D98DAC66775D3471EFD /* HubModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubModels.swift; sourceTree = "<group>"; };
+		BBEC28812D65C0D284B8B848 /* StageTimerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageTimerScreen.swift; sourceTree = "<group>"; };
 		CD3FF4F1ED550E1CDE841F21 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		D45CD14383EF0B6BABCAD6DA /* FieldControlScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldControlScreen.swift; sourceTree = "<group>"; };
 		D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartClientScreen.swift; sourceTree = "<group>"; };
 		F5B588DD6928B89B46592DB0 /* SmartQMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartQMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F940675A0630E772257043D4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -44,7 +68,11 @@
 			isa = PBXGroup;
 			children = (
 				CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */,
+				625C2A6CA626DBF6ACDE88D8 /* HubControllerModel.swift */,
 				3772A53908C9957932F81F19 /* HubHTTP.swift */,
+				B1330D98DAC66775D3471EFD /* HubModels.swift */,
+				1791BF27BFA4336F8ECB74A6 /* PanicHoldButton.swift */,
+				2B3113C9659789DD0FA01116 /* Theme.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -90,9 +118,12 @@
 			isa = PBXGroup;
 			children = (
 				1B331E4234DAA693FBE6B21D /* Assets.xcassets */,
+				D45CD14383EF0B6BABCAD6DA /* FieldControlScreen.swift */,
 				D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */,
 				CD3FF4F1ED550E1CDE841F21 /* PrivacyInfo.xcprivacy */,
+				7232524C6B06FF33D9C56100 /* RootTabView.swift */,
 				256BA5D3A563C536D93D106E /* SmartQApp.swift */,
+				BBEC28812D65C0D284B8B848 /* StageTimerScreen.swift */,
 			);
 			path = SmartQ;
 			sourceTree = "<group>";
@@ -102,8 +133,11 @@
 			children = (
 				F940675A0630E772257043D4 /* Assets.xcassets */,
 				4FD9BABCBECF998973C8218A /* ControllerScreen.swift */,
+				5A3A768807B5F63065C623A0 /* EmbeddedHubServer.swift */,
+				570FE2EB86D4C7D881575F77 /* HubBundle */,
 				9F818567B9C876B71DA4E264 /* PrivacyInfo.xcprivacy */,
 				2D123D78998FA91FCCA04724 /* SmartQMacApp.swift */,
+				4B7491A7B4581CB5F423371F /* UnifiedHubScreen.swift */,
 			);
 			path = SmartQMac;
 			sourceTree = "<group>";
@@ -192,6 +226,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				874C40EF1E94DFF3FF34AA0D /* Assets.xcassets in Resources */,
+				98205E1BC1AB1AD8A7EFFB3E /* HubBundle in Resources */,
 				4BB6C4C8B70EF61C76CF8B54 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -213,10 +248,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				30E2D9EBCCEBDCCD40346044 /* AppSettings.swift in Sources */,
+				F937C9D19BCD65920356925A /* FieldControlScreen.swift in Sources */,
+				042B13F81BF3E55F98B6A288 /* HubControllerModel.swift in Sources */,
 				BA52A88E3C1E3585D2619440 /* HubHTTP.swift in Sources */,
+				C49FD8EC2BC8CEDCAA36A436 /* HubModels.swift in Sources */,
+				7E7F03CA35ECA75B99C92284 /* PanicHoldButton.swift in Sources */,
 				7AA8DC1E36B1BEE5B55E39AE /* PartClientScreen.swift in Sources */,
+				78607A5BBB9B32BF0508FCB3 /* RootTabView.swift in Sources */,
 				E4F5E1AAA4AB662A20A049C9 /* ShowClient.swift in Sources */,
 				A05F608E4370A10372C5F05B /* SmartQApp.swift in Sources */,
+				756ED0B785B21A5FCAB1E601 /* StageTimerScreen.swift in Sources */,
+				8E6BF44E6028BF95112BA7EC /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,9 +268,15 @@
 			files = (
 				ED113968D0C9EC0FBD8F2E69 /* AppSettings.swift in Sources */,
 				BE61C9D0991E997B0D5D456C /* ControllerScreen.swift in Sources */,
+				9A3F5DEEC88A593208B6782E /* EmbeddedHubServer.swift in Sources */,
+				D7116CE4B5D9E71C541B81A3 /* HubControllerModel.swift in Sources */,
 				986546283934E877DB7EF92A /* HubHTTP.swift in Sources */,
+				DFA82476CD6B9125F03E82CD /* HubModels.swift in Sources */,
+				D0B9948925D5CC2433173302 /* PanicHoldButton.swift in Sources */,
 				43F10CB8001BAA5414B56E84 /* ShowClient.swift in Sources */,
 				E7097B7973583A5C77917108 /* SmartQMacApp.swift in Sources */,
+				50A61535A0F986DA445E05A7 /* Theme.swift in Sources */,
+				01ABBEEDE41E1CD03A6EFF40 /* UnifiedHubScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -310,7 +358,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = ZJYZ656BL8;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -326,7 +374,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -413,7 +461,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = ZJYZ656BL8;
 				ENABLE_PREVIEWS = YES;
@@ -435,7 +483,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

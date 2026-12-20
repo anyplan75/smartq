@@ -21,10 +21,13 @@ open SmartQ.xcodeproj
 
 ## 역할
 
-- **iOS**: `ShowClient.swift` 파트 클라이언트 (조명/인터컴/음향/영상)
-- **Mac**: 허브 HTTP 제어기(GO/PREV/PANIC) + ShowClient 모니터
+- **iOS** (`SmartQ`): 현장 GO/모니터 — 탭 3개(현장 제어 / 무대 타이머 / 파트 클라이언트)
+- **Mac** (`SmartQMac`): **허브+GO 단일 앱** — 내장 Node 허브 서버 + 관제 WebView(큐 추가·AI·GO)
+
+Archive 전: `../scripts/sync-hub-bundle-for-mac.sh` (TF 스크립트가 자동 실행)
 
 SDK 원본은 `../sdk/ShowClient.swift`를 프로젝트에 포함합니다.
+버전: Marketing `1.1.0` · Build `4`
 
 ## TestFlight
 

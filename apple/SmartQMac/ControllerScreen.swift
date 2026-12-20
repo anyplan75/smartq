@@ -1,206 +1,341 @@
 import SwiftUI
 
-/// 맥 제어기 — 허브 HTTP로 GO/PREV/PANIC, ShowClient로 파트 모니터도 가능
+/// 맥 메인 관제 — 프로 UI 프로토타입과 같은 고대비 레이아웃
 struct ControllerScreen: View {
-    @StateObject private var model = ControllerViewModel()
+    @StateObject private var model = HubControllerModel()
+    @State private var sideTab = 0 // 0 인스펙터 1 카트 2 로그
+    @State private var showSettings = false
+
+    private let parts = ["ALL", "LIGHTING", "AUDIO", "VIDEO", "INTERCOM", "SUBTITLE"]
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                Section("허브") {
-                    TextField("IP", text: $model.host)
-                    TextField("포트", text: $model.portText)
-                    SecureField("허브 토큰(선택)", text: $model.token)
-                    HStack {
-                        Circle()
-                            .fill(model.hubHealthy ? Color.green : Color.orange)
-                            .frame(width: 8, height: 8)
-                        Text(model.hubHealthy ? "허브 응답 OK" : "허브 미확인")
-                        Spacer()
-                        Button("상태 새로고침") { Task { await model.refresh() } }
-                    }
-                }
-                Section("제어") {
-                    Button("GO") { Task { await model.go() } }
-                        .keyboardShortcut(.return, modifiers: [])
-                    Button("PREV") { Task { await model.prev() } }
-                    Button("PANIC", role: .destructive) { Task { await model.panic() } }
-                }
-                Section("파트 모니터 (ShowClient)") {
-                    Picker("역할", selection: $model.role) {
-                        Text("조명").tag(ShowClientRole.lighting)
-                        Text("인터컴").tag(ShowClientRole.intercom)
-                        Text("음향").tag(ShowClientRole.audio)
-                        Text("영상").tag(ShowClientRole.video)
-                    }
-                    HStack {
-                        Circle()
-                            .fill(model.wsConnected ? Color.green : Color.red)
-                            .frame(width: 8, height: 8)
-                        Text(model.wsConnected ? "WS 연결" : "WS 끊김")
-                        Spacer()
-                        if model.wsConnected {
-                            Button("끊기") { model.disconnectWS() }
-                        } else {
-                            Button("연결") { model.connectWS() }
-                        }
-                    }
-                }
+        VStack(spacing: 0) {
+            if !model.snapshot.stageBannerText.isEmpty {
+                Text(model.snapshot.stageBannerText)
+                    .font(.headline.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(10)
+                    .background(SQTheme.red)
             }
-            .listStyle(.sidebar)
-            .navigationSplitViewColumnWidth(min: 240, ideal: 280)
-        } detail: {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("SmartQ 맥 제어기")
-                    .font(.largeTitle.bold())
-                Text("현장 허브(Electron/서버)에 HTTP로 명령을 보내고, ShowClient로 파트 이벤트를 감시합니다.")
-                    .foregroundStyle(.secondary)
-                GroupBox("허브 상태") {
-                    Text(model.statusSummary)
-                        .font(.body.monospaced())
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(4)
-                }
-                GroupBox("이벤트") {
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 4) {
-                            ForEach(model.logs.suffix(40).reversed(), id: \.self) { line in
-                                Text(line).font(.caption.monospaced())
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .frame(minHeight: 200)
-                }
-                Spacer()
+
+            topBar
+            Divider().overlay(SQTheme.border)
+            HStack(spacing: 0) {
+                cueSheet
+                    .frame(maxWidth: .infinity)
+                Divider().overlay(SQTheme.border)
+                rightRail
+                    .frame(width: 360)
             }
-            .padding(24)
+            Divider().overlay(SQTheme.border)
+            transport
         }
-        .onAppear { Task { await model.refresh() } }
+        .background(SQTheme.bg)
+        .foregroundStyle(Color.white)
+        .onAppear { model.start() }
+        .onDisappear { model.stop() }
+        .sheet(isPresented: $showSettings) { settingsSheet }
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("SmartQ").font(.title3.bold()).tracking(1)
+                Text(model.snapshot.title)
+                    .font(.caption)
+                    .foregroundStyle(SQTheme.muted)
+            }
+
+            clockBlock(label: "현재 시각", value: SQFormat.clock(model.now))
+            clockBlock(
+                label: "남은 시간",
+                value: SQFormat.mmss(model.snapshot.remainSec(now: model.now)),
+                color: SQTheme.green
+            )
+            clockBlock(
+                label: "예정 대비",
+                value: SQFormat.signedMMSS(model.snapshot.endDeltaSec),
+                color: (model.snapshot.endDeltaSec ?? 0) < 0 ? SQTheme.amber : SQTheme.blue
+            )
+
+            HStack(spacing: 4) {
+                ForEach([-5, -1, 1, 5], id: \.self) { m in
+                    Button(m > 0 ? "+\(m)" : "\(m)") {
+                        Task { await model.offset(m) }
+                    }
+                    .buttonStyle(ChipStyle())
+                    .disabled(model.snapshot.isLive)
+                }
+            }
+
+            HStack(spacing: 8) {
+                ForEach(["LIGHTING", "AUDIO", "VIDEO", "INTERCOM", "SUBTITLE"], id: \.self) { p in
+                    HStack(spacing: 4) {
+                        Circle()
+                            .fill(lampColor(model.snapshot.lamps[p] ?? "gray"))
+                            .frame(width: 8, height: 8)
+                        Text(HubCue(id: "", order: 0, durationSec: 0, part: p, memo: "", skipped: false, autoFollow: false, scheduledAt: nil, parentId: nil).partLabel)
+                            .font(.caption2)
+                            .foregroundStyle(SQTheme.muted)
+                    }
+                }
+            }
+
+            Spacer()
+
+            Button("설정") { showSettings = true }
+                .buttonStyle(ChipStyle())
+
+            HStack(spacing: 0) {
+                modeBtn("리허설", active: !model.snapshot.isLive) {
+                    Task { await model.setMode(false) }
+                }
+                modeBtn("LIVE", active: model.snapshot.isLive) {
+                    Task { await model.setMode(true) }
+                }
+            }
+            .background(SQTheme.panel)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(SQTheme.border))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(SQTheme.panel)
+    }
+
+    private var cueSheet: some View {
+        VStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(parts, id: \.self) { p in
+                        Button(p == "ALL" ? "전체" : HubCue(id: "", order: 0, durationSec: 0, part: p, memo: "", skipped: false, autoFollow: false, scheduledAt: nil, parentId: nil).partLabel) {
+                            model.filterPart = p
+                        }
+                        .buttonStyle(TabChipStyle(active: model.filterPart == p))
+                    }
+                }
+                .padding(8)
+            }
+            List(model.filteredCues) { cue in
+                HStack {
+                    Text("#\(cue.order)")
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundStyle(SQTheme.muted)
+                        .frame(width: 44, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(cue.memo).fontWeight(.semibold)
+                        Text("\(cue.partLabel) · \(SQFormat.mmss(cue.durationSec))\(cue.autoFollow ? " · 자동" : "")")
+                            .font(.caption)
+                            .foregroundStyle(SQTheme.muted)
+                    }
+                    Spacer()
+                    Button("이동") { Task { await model.gotoCue(cue.id) } }
+                        .buttonStyle(ChipStyle())
+                        .disabled(cue.skipped)
+                    Button("점프") { Task { await model.jumpCue(cue.id) } }
+                        .buttonStyle(ChipStyle())
+                        .disabled(model.snapshot.isLive)
+                    Button(cue.skipped ? "복구" : "SKIP") { Task { await model.skipCue(cue) } }
+                        .buttonStyle(ChipStyle())
+                        .disabled(model.snapshot.isLive)
+                }
+                .listRowBackground(rowBg(cue))
+                .opacity(cue.skipped ? 0.45 : 1)
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+        }
+        .background(SQTheme.bg)
+    }
+
+    private var rightRail: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(spacing: 6) {
+                HStack {
+                    Text("프로그램 모니터").font(.caption).foregroundStyle(SQTheme.muted)
+                    Spacer()
+                    Text(model.snapshot.isLive ? "LIVE" : "리허설")
+                        .font(.caption.bold())
+                        .foregroundStyle(model.snapshot.isLive ? Color.pink : SQTheme.muted)
+                }
+                Text(model.snapshot.current?.memo ?? "—")
+                    .font(.title3.bold())
+                Text(SQFormat.mmss(model.snapshot.remainSec(now: model.now)))
+                    .font(.system(size: 42, weight: .bold, design: .monospaced))
+                    .foregroundStyle(SQTheme.green)
+                Text("다음 · \(model.snapshot.next?.memo ?? "없음")")
+                    .font(.caption)
+                    .foregroundStyle(SQTheme.muted)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(12)
+            .background(SQTheme.panel)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(SQTheme.border))
+
+            HStack(spacing: 6) {
+                ForEach(["인스펙터", "카트", "로그"].indices, id: \.self) { i in
+                    Button(["인스펙터", "카트", "로그"][i]) { sideTab = i }
+                        .buttonStyle(TabChipStyle(active: sideTab == i))
+                }
+            }
+
+            Group {
+                if sideTab == 0 {
+                    inspector
+                } else if sideTab == 1 {
+                    cart
+                } else {
+                    logList
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(10)
+            .background(SQTheme.panel)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(SQTheme.border))
+        }
+        .padding(10)
+        .background(SQTheme.bg)
+    }
+
+    private var inspector: some View {
+        Group {
+            if let c = model.snapshot.current {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("#\(c.order) \(c.memo)").font(.headline)
+                    labeled("파트", c.partLabel)
+                    labeled("길이", SQFormat.mmss(c.durationSec))
+                    labeled("허브", model.hubHealthy ? "연결 OK" : "끊김")
+                }
+            } else {
+                Text("선택된 큐 없음").foregroundStyle(SQTheme.muted)
+            }
+        }
+    }
+
+    private var cart: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("긴급 메시지 · 무대 타이머 연동")
+                .font(.caption)
+                .foregroundStyle(SQTheme.muted)
+            TextField("사회자 화면에 표시할 문구", text: $model.bannerDraft)
+                .textFieldStyle(.roundedBorder)
+            HStack {
+                Button("전송") { Task { await model.sendBanner() } }
+                    .buttonStyle(.borderedProminent)
+                    .tint(SQTheme.green)
+                Button("지우기") { Task { await model.clearBanner() } }
+            }
+        }
+    }
+
+    private var logList: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 4) {
+                ForEach(model.logs.suffix(40).reversed(), id: \.self) { line in
+                    Text(line).font(.caption.monospaced())
+                }
+            }
+        }
+    }
+
+    private var transport: some View {
+        HStack {
+            Button("UNDO") { Task { await model.undo() } }
+                .buttonStyle(ChipStyle())
+                .disabled(!model.snapshot.canUndo)
+            Button(model.snapshot.autoFollowPaused ? "일시정지됨 · 수동" : "자동진행 ON") {
+                Task { await model.togglePause() }
+            }
+            .buttonStyle(ChipStyle())
+
+            Spacer()
+
+            Button {
+                Task { await model.go() }
+            } label: {
+                Text(model.goLocked
+                      ? String(format: "GO %.1fs", model.lockRemain)
+                      : "GO")
+                    .font(.system(size: 28, weight: .heavy))
+                    .frame(width: 160, height: 64)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.black)
+            .background(model.goLocked ? Color.gray.opacity(0.4) : SQTheme.green)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .disabled(model.goLocked || model.busy || model.snapshot.next == nil)
+
+            Spacer()
+
+            VStack(spacing: 4) {
+                PanicHoldButton { Task { await model.panic() } }
+                    .frame(width: 140)
+                Text("0.8초 길게 또는 두 번")
+                    .font(.caption2)
+                    .foregroundStyle(SQTheme.muted)
+            }
+        }
+        .padding(12)
+        .background(SQTheme.panel)
+    }
+
+    private var settingsSheet: some View {
+        Form {
+            TextField("허브 IP", text: $model.host)
+            TextField("포트", text: $model.portText)
+            SecureField("허브 토큰(선택)", text: $model.token)
+            Button("저장·연결") {
+                model.save()
+                showSettings = false
+                Task { await model.refresh(silent: false) }
+            }
+        }
+        .padding(24)
+        .frame(width: 360, height: 220)
+    }
+
+    private func clockBlock(label: String, value: String, color: Color = .white) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption2).foregroundStyle(SQTheme.muted)
+            Text(value)
+                .font(.system(.title3, design: .monospaced).weight(.semibold))
+                .foregroundStyle(color)
+                .monospacedDigit()
+        }
+    }
+
+    private func modeBtn(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(title, action: action)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(active ? (title == "LIVE" ? SQTheme.red.opacity(0.25) : Color.white.opacity(0.08)) : .clear)
+            .foregroundStyle(active ? .white : SQTheme.muted)
+    }
+
+    private func labeled(_ k: String, _ v: String) -> some View {
+        HStack {
+            Text(k).foregroundStyle(SQTheme.muted).frame(width: 48, alignment: .leading)
+            Text(v)
+        }
+        .font(.callout)
+    }
+
+    private func rowBg(_ cue: HubCue) -> Color {
+        if cue.id == model.snapshot.currentCueId { return SQTheme.green.opacity(0.15) }
+        if cue.id == model.snapshot.next?.id { return SQTheme.blue.opacity(0.12) }
+        return SQTheme.panel
+    }
+
+    private func lampColor(_ raw: String) -> Color {
+        switch raw {
+        case "green": return SQTheme.green
+        case "yellow": return SQTheme.amber
+        case "red": return SQTheme.red
+        default: return .gray
+        }
     }
 }
 
-@MainActor
-final class ControllerViewModel: ObservableObject {
-    @Published var host: String = AppSettings.hubHost
-    @Published var portText: String = String(AppSettings.hubPort)
-    @Published var token: String = AppSettings.hubToken
-    @Published var role: ShowClientRole = AppSettings.role
-    @Published var hubHealthy = false
-    @Published var wsConnected = false
-    @Published var statusSummary = "아직 불러오지 않음"
-    @Published var logs: [String] = []
-
-    private let http = HubHTTP()
-    private var client: ShowClient?
-
-    func refresh() async {
-        save()
-        http.host = host
-        http.port = Int(portText) ?? 8080
-        http.token = token
-        do {
-            hubHealthy = try await http.health()
-            let st = try await http.status()
-            statusSummary = pretty(st)
-            append("상태 갱신")
-        } catch {
-            hubHealthy = false
-            statusSummary = error.localizedDescription
-            append("상태 실패: \(error.localizedDescription)")
-        }
-    }
-
-    func go() async {
-        save()
-        do {
-            let r = try await http.go()
-            append("GO → \(pretty(r))")
-            await refresh()
-        } catch {
-            append("GO 실패: \(error.localizedDescription)")
-        }
-    }
-
-    func prev() async {
-        save()
-        do {
-            let r = try await http.prev()
-            append("PREV → \(pretty(r))")
-            await refresh()
-        } catch {
-            append("PREV 실패: \(error.localizedDescription)")
-        }
-    }
-
-    func panic() async {
-        save()
-        do {
-            let r = try await http.panic(reason: "mac-controller")
-            append("PANIC → \(pretty(r))")
-            await refresh()
-        } catch {
-            append("PANIC 실패: \(error.localizedDescription)")
-        }
-    }
-
-    func connectWS() {
-        save()
-        client?.disconnect()
-        let port = Int(portText) ?? 8080
-        let c = ShowClient(hubHost: host, role: role, port: port, name: "MacMonitor")
-        c.onConnectionChange = { [weak self] ok in
-            DispatchQueue.main.async {
-                self?.wsConnected = ok
-                self?.append(ok ? "WS 연결" : "WS 끊김")
-            }
-        }
-        c.onStandby = { [weak self] cue, sec in
-            DispatchQueue.main.async { self?.append("STANDBY \(cue.part) \(sec)s") }
-        }
-        c.onGo = { [weak self] cue, meta in
-            DispatchQueue.main.async {
-                self?.append("GO \(cue.id) err=\(String(format: "%.1f", meta.errorMs))ms")
-            }
-        }
-        c.onPanic = { [weak self] reason in
-            DispatchQueue.main.async { self?.append("PANIC \(reason ?? "")") }
-        }
-        c.onLog = { [weak self] msg in
-            DispatchQueue.main.async { self?.append(msg) }
-        }
-        client = c
-        c.connect()
-    }
-
-    func disconnectWS() {
-        client?.disconnect()
-        client = nil
-        wsConnected = false
-    }
-
-    private func save() {
-        AppSettings.hubHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
-        AppSettings.hubPort = Int(portText) ?? 8080
-        AppSettings.hubToken = token
-        AppSettings.role = role
-        http.host = AppSettings.hubHost
-        http.port = AppSettings.hubPort
-        http.token = AppSettings.hubToken
-    }
-
-    private func append(_ line: String) {
-        let ts = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
-        logs.append("[\(ts)] \(line)")
-        if logs.count > 300 { logs.removeFirst(logs.count - 300) }
-    }
-
-    private func pretty(_ any: Any) -> String {
-        guard JSONSerialization.isValidJSONObject(any),
-              let data = try? JSONSerialization.data(withJSONObject: any, options: [.prettyPrinted, .sortedKeys]),
-              let s = String(data: data, encoding: .utf8) else {
-            return String(describing: any)
-        }
-        return s
-    }
-}

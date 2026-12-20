@@ -89,6 +89,15 @@ cat > "$BUILD_DIR/ExportOptions.plist" <<PLIST
 </plist>
 PLIST
 
+echo "== HubBundle 동기화 (내장 허브+UI) =="
+bash "$ROOT/scripts/sync-hub-bundle-for-mac.sh"
+
+echo "== xcodegen =="
+(
+  cd "$ROOT/apple"
+  xcodegen generate
+)
+
 echo "== 맥 Archive =="
 rm -rf "$ARCHIVE_PATH"
 xcodebuild archive \

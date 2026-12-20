@@ -9,9 +9,12 @@
 ```bash
 cp .env.example .env
 npm install
-npm run dev          # 서버 :8080 + UI :5173
-npm run verify       # 자동 검증
+npm run build:mac-hub   # 맥에서 SmartQ Hub.app (DMG) — 큐 생성·쇼 통제
+npm run verify          # 자동 검증
 ```
+
+설치형 허브 서명·배포는 `electron/MAC_HUB_RELEASE.md` 참고.  
+현장용 iPhone/iPad/Mac 제어 앱은 TestFlight(`apple/`)입니다.
 
 ## 주요 경로
 
