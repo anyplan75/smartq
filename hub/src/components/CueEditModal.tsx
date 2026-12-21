@@ -26,6 +26,12 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
   const [files, setFiles] = useState<MediaFileInfo[]>([]);
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
+  const [mediaOpen, setMediaOpen] = useState(() => {
+    const path = payloadStr(cue.payload, 'mediaPath');
+    const sub = payloadStr(cue.payload, 'subtitleText');
+    const audio = payloadStr(cue.payload, 'audioDeviceId');
+    return Boolean(path) || Boolean(sub.trim()) || Boolean(audio);
+  });
 
   const mediaPath = payloadStr(draft.payload, 'mediaPath');
   const mediaType = (payloadStr(draft.payload, 'mediaType') || '') as MediaTypeOpt;
@@ -91,13 +97,19 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
     }
   };
 
+  const mediaSummary = mediaPath
+    ? `미디어 · ${mediaPath}`
+    : subtitleText.trim()
+      ? '미디어 · 자막 있음'
+      : '미디어 · 자막 (선택)';
+
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div className="modal modal-wide modal-shell">
         <header className="modal-head">
           <h3>큐 수정</h3>
           <p className="hint modal-head-hint">
-            파트=역할 연결 · 미디어=이 큐가 틀 파일
+            기본 정보만 고치고, 미디어·자막은 필요할 때만 펼치세요.
           </p>
         </header>
 
@@ -206,108 +218,122 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
             자동 이어가기
           </label>
 
-          <fieldset className="modal-fieldset">
-            <legend>미디어 · 자막</legend>
+          <details
+            className="modal-fold"
+            open={mediaOpen}
+            onToggle={(e) => setMediaOpen(e.currentTarget.open)}
+          >
+            <summary>{mediaSummary}</summary>
+            <div className="modal-fold-body">
+              {files.length > 0 ? (
+                <div className="media-pick-row">
+                  <label className="grow">
+                    라이브러리에서 고르기
+                    <select
+                      value={mediaPath}
+                      disabled={mediaBusy}
+                      onChange={(e) => {
+                        const name = e.target.value;
+                        const meta = files.find((f) => f.name === name);
+                        setPayload({
+                          mediaPath: name || undefined,
+                          mediaType:
+                            name && meta && meta.mediaType !== 'none'
+                              ? meta.mediaType
+                              : name
+                                ? mediaType || undefined
+                                : undefined,
+                        });
+                      }}
+                    >
+                      <option value="">없음</option>
+                      {files.map((f) => (
+                        <option key={f.name} value={f.name}>
+                          {f.name} ({f.mediaType})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    종류
+                    <select
+                      value={mediaType}
+                      onChange={(e) =>
+                        setPayload({
+                          mediaType: e.target.value || undefined,
+                        })
+                      }
+                    >
+                      <option value="">자동</option>
+                      <option value="video">video</option>
+                      <option value="audio">audio</option>
+                      <option value="image">image</option>
+                      <option value="none">none</option>
+                    </select>
+                  </label>
+                </div>
+              ) : (
+                <p className="hint compact-hint">
+                  라이브러리가 비어 있습니다. 파일을 올리면 이 큐에 붙습니다.
+                </p>
+              )}
 
-            <div className="media-pick-row">
-              <label className="grow">
-                라이브러리에서 고르기
-                <select
-                  value={mediaPath}
-                  disabled={mediaBusy}
-                  onChange={(e) => {
-                    const name = e.target.value;
-                    const meta = files.find((f) => f.name === name);
-                    setPayload({
-                      mediaPath: name || undefined,
-                      mediaType:
-                        name && meta && meta.mediaType !== 'none'
-                          ? meta.mediaType
-                          : name
-                            ? mediaType || undefined
-                            : undefined,
-                    });
-                  }}
-                >
-                  <option value="">없음</option>
-                  {files.map((f) => (
-                    <option key={f.name} value={f.name}>
-                      {f.name} ({f.mediaType})
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="upload-row">
+                <label className={`file-btn${mediaBusy ? ' disabled' : ''}`}>
+                  {mediaBusy ? '올리는 중…' : '파일 올리기'}
+                  <input
+                    id={fileInputId}
+                    type="file"
+                    accept="video/*,audio/*,image/*"
+                    disabled={mediaBusy}
+                    onChange={(e) => {
+                      void onUpload(e.target.files);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                {files.length > 0 && (
+                  <button
+                    type="button"
+                    className="mini"
+                    disabled={mediaBusy}
+                    onClick={() => void reloadFiles()}
+                  >
+                    목록 새로고침
+                  </button>
+                )}
+                {mediaPath && (
+                  <span className="hint mono-hint">선택: {mediaPath}</span>
+                )}
+              </div>
+
               <label>
-                종류
-                <select
-                  value={mediaType}
-                  onChange={(e) =>
-                    setPayload({
-                      mediaType: e.target.value || undefined,
-                    })
-                  }
-                >
-                  <option value="">자동</option>
-                  <option value="video">video</option>
-                  <option value="audio">audio</option>
-                  <option value="image">image</option>
-                  <option value="none">none</option>
-                </select>
-              </label>
-            </div>
-
-            {files.length === 0 && (
-              <p className="hint">아직 라이브러리가 비어 있습니다. 아래에서 파일을 올리세요.</p>
-            )}
-
-            <div className="upload-row">
-              <label className={`file-btn${mediaBusy ? ' disabled' : ''}`}>
-                {mediaBusy ? '올리는 중…' : '파일 올리기'}
-                <input
-                  id={fileInputId}
-                  type="file"
-                  accept="video/*,audio/*,image/*"
-                  disabled={mediaBusy}
-                  onChange={(e) => {
-                    void onUpload(e.target.files);
-                    e.target.value = '';
-                  }}
+                자막
+                <textarea
+                  rows={2}
+                  value={subtitleText}
+                  placeholder="무대·출력에 띄울 자막 (없으면 비워 두기)"
+                  onChange={(e) => setPayload({ subtitleText: e.target.value })}
                 />
               </label>
-              <button
-                type="button"
-                className="mini"
-                disabled={mediaBusy}
-                onClick={() => void reloadFiles()}
-              >
-                목록 새로고침
-              </button>
-              {mediaPath && (
-                <span className="hint mono-hint">선택: {mediaPath}</span>
-              )}
+
+              <details className="modal-fold nested">
+                <summary>오디오 장치 ID (보통 비움)</summary>
+                <div className="modal-fold-body">
+                  <label>
+                    장치 ID
+                    <input
+                      value={audioDeviceId}
+                      placeholder="비우면 기본"
+                      onChange={(e) => setPayload({ audioDeviceId: e.target.value })}
+                    />
+                  </label>
+                </div>
+              </details>
+
+              {mediaError && <p className="form-error">{mediaError}</p>}
             </div>
-
-            <label>
-              자막
-              <textarea
-                rows={2}
-                value={subtitleText}
-                placeholder="무대·출력에 띄울 자막"
-                onChange={(e) => setPayload({ subtitleText: e.target.value })}
-              />
-            </label>
-
-            <label>
-              오디오 장치 ID (선택)
-              <input
-                value={audioDeviceId}
-                placeholder="비우면 기본"
-                onChange={(e) => setPayload({ audioDeviceId: e.target.value })}
-              />
-            </label>
-
-            {mediaError && <p className="form-error">{mediaError}</p>}
-          </fieldset>
+          </details>
         </div>
 
         <footer className="modal-actions modal-foot">
