@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { Cue, CueKind, CuePart } from '../../../shared/types';
 import {
   fetchMediaList,
@@ -21,6 +21,7 @@ function payloadStr(payload: Record<string, unknown>, key: string): string {
 }
 
 export function CueEditModal({ cue, onSave, onClose }: Props) {
+  const fileInputId = useId();
   const [draft, setDraft] = useState<Cue>({ ...cue, payload: { ...cue.payload } });
   const [files, setFiles] = useState<MediaFileInfo[]>([]);
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -35,6 +36,7 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
     try {
       const res = await fetchMediaList();
       setFiles(res.files);
+      setMediaError(null);
     } catch (err) {
       setMediaError(err instanceof Error ? err.message : String(err));
     }
@@ -91,199 +93,224 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
 
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true">
-      <div className="modal modal-wide">
-        <h3>큐 수정</h3>
-
-        <label>
-          메모 (표시 이름)
-          <input
-            value={draft.memo}
-            onChange={(e) => setDraft({ ...draft, memo: e.target.value })}
-            placeholder="예: 오프닝 영상"
-          />
-        </label>
-
-        <div className="modal-grid-2">
-          <label>
-            대상 파트 (역할)
-            <select
-              value={draft.part}
-              onChange={(e) =>
-                setDraft({ ...draft, part: e.target.value as CuePart })
-              }
-            >
-              {Object.entries(PART_LABEL).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            종류
-            <select
-              value={draft.kind}
-              onChange={(e) =>
-                setDraft({ ...draft, kind: e.target.value as CueKind })
-              }
-            >
-              <option value="SINGLE">SINGLE (단일)</option>
-              <option value="GROUP_SYNC">GROUP_SYNC (동시)</option>
-              <option value="GROUP_SEQ">GROUP_SEQ (순차)</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="modal-grid-3">
-          <label>
-            소요(초)
-            <input
-              type="number"
-              min={1}
-              value={draft.durationSec}
-              onChange={(e) =>
-                setDraft({ ...draft, durationSec: Number(e.target.value) || 1 })
-              }
-            />
-          </label>
-          <label>
-            대기 preWait(초)
-            <input
-              type="number"
-              min={0}
-              step={0.1}
-              value={draft.preWaitSec}
-              onChange={(e) =>
-                setDraft({ ...draft, preWaitSec: Number(e.target.value) || 0 })
-              }
-            />
-          </label>
-          <label>
-            페이드(초)
-            <input
-              type="number"
-              min={0}
-              step={0.1}
-              value={draft.fadeSec}
-              onChange={(e) =>
-                setDraft({ ...draft, fadeSec: Number(e.target.value) || 0 })
-              }
-            />
-          </label>
-        </div>
-
-        <label>
-          예정 시각 (ISO, 비우면 수동 큐)
-          <input
-            value={draft.scheduledAt ?? ''}
-            placeholder="2026-12-21T19:00:00+09:00"
-            onChange={(e) =>
-              setDraft({
-                ...draft,
-                scheduledAt: e.target.value.trim() ? e.target.value.trim() : null,
-              })
-            }
-          />
-        </label>
-
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={draft.autoFollow}
-            onChange={(e) =>
-              setDraft({ ...draft, autoFollow: e.target.checked })
-            }
-          />
-          자동 이어가기 (autoFollow)
-        </label>
-
-        <fieldset className="modal-fieldset">
-          <legend>미디어 · 자막 (이 큐가 틀 내용)</legend>
-          <p className="hint">
-            GO 시 출력 창(`#/output`)이 <code>mediaPath</code> 파일을 재생합니다.
-            파트 클라이언트는 위 「대상 파트」와 같은 역할로 연결된 기기에만 전달됩니다.
+      <div className="modal modal-wide modal-shell">
+        <header className="modal-head">
+          <h3>큐 수정</h3>
+          <p className="hint modal-head-hint">
+            파트=역할 연결 · 미디어=이 큐가 틀 파일
           </p>
+        </header>
 
+        <div className="modal-body">
           <label>
-            미디어 파일
-            <select
-              value={mediaPath}
-              disabled={mediaBusy}
-              onChange={(e) => {
-                const name = e.target.value;
-                const meta = files.find((f) => f.name === name);
-                setPayload({
-                  mediaPath: name || undefined,
-                  mediaType:
-                    name && meta && meta.mediaType !== 'none'
-                      ? meta.mediaType
-                      : name
-                        ? mediaType || undefined
-                        : undefined,
-                });
-              }}
-            >
-              <option value="">없음</option>
-              {files.map((f) => (
-                <option key={f.name} value={f.name}>
-                  {f.name} ({f.mediaType})
-                </option>
-              ))}
-            </select>
+            메모 (표시 이름)
+            <input
+              value={draft.memo}
+              onChange={(e) => setDraft({ ...draft, memo: e.target.value })}
+              placeholder="예: 오프닝 영상"
+              autoFocus
+            />
           </label>
 
           <div className="modal-grid-2">
             <label>
-              미디어 종류
+              대상 파트 (역할)
               <select
-                value={mediaType}
+                value={draft.part}
                 onChange={(e) =>
-                  setPayload({
-                    mediaType: e.target.value || undefined,
-                  })
+                  setDraft({ ...draft, part: e.target.value as CuePart })
                 }
               >
-                <option value="">자동/없음</option>
-                <option value="video">video</option>
-                <option value="audio">audio</option>
-                <option value="image">image</option>
-                <option value="none">none</option>
+                {Object.entries(PART_LABEL).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
               </select>
             </label>
             <label>
-              파일 올리기
+              종류
+              <select
+                value={draft.kind}
+                onChange={(e) =>
+                  setDraft({ ...draft, kind: e.target.value as CueKind })
+                }
+              >
+                <option value="SINGLE">SINGLE (단일)</option>
+                <option value="GROUP_SYNC">GROUP_SYNC (동시)</option>
+                <option value="GROUP_SEQ">GROUP_SEQ (순차)</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="modal-grid-3">
+            <label>
+              소요(초)
               <input
-                type="file"
-                accept="video/*,audio/*,image/*"
-                disabled={mediaBusy}
-                onChange={(e) => void onUpload(e.target.files)}
+                type="number"
+                min={1}
+                value={draft.durationSec}
+                onChange={(e) =>
+                  setDraft({ ...draft, durationSec: Number(e.target.value) || 1 })
+                }
+              />
+            </label>
+            <label>
+              대기(초)
+              <input
+                type="number"
+                min={0}
+                step={0.1}
+                value={draft.preWaitSec}
+                onChange={(e) =>
+                  setDraft({ ...draft, preWaitSec: Number(e.target.value) || 0 })
+                }
+              />
+            </label>
+            <label>
+              페이드(초)
+              <input
+                type="number"
+                min={0}
+                step={0.1}
+                value={draft.fadeSec}
+                onChange={(e) =>
+                  setDraft({ ...draft, fadeSec: Number(e.target.value) || 0 })
+                }
               />
             </label>
           </div>
 
           <label>
-            자막 텍스트 (SUBTITLE / 출력 자막)
-            <textarea
-              rows={2}
-              value={subtitleText}
-              placeholder="무대·출력에 띄울 자막"
-              onChange={(e) => setPayload({ subtitleText: e.target.value })}
-            />
-          </label>
-
-          <label>
-            오디오 장치 ID (선택, Electron 출력)
+            예정 시각 (비우면 수동)
             <input
-              value={audioDeviceId}
-              placeholder="비우면 기본 장치"
-              onChange={(e) => setPayload({ audioDeviceId: e.target.value })}
+              value={draft.scheduledAt ?? ''}
+              placeholder="2026-12-21T19:00:00+09:00"
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  scheduledAt: e.target.value.trim() ? e.target.value.trim() : null,
+                })
+              }
             />
           </label>
 
-          {mediaError && <p className="form-error">{mediaError}</p>}
-        </fieldset>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={draft.autoFollow}
+              onChange={(e) =>
+                setDraft({ ...draft, autoFollow: e.target.checked })
+              }
+            />
+            자동 이어가기
+          </label>
 
-        <div className="modal-actions">
+          <fieldset className="modal-fieldset">
+            <legend>미디어 · 자막</legend>
+
+            <div className="media-pick-row">
+              <label className="grow">
+                라이브러리에서 고르기
+                <select
+                  value={mediaPath}
+                  disabled={mediaBusy}
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    const meta = files.find((f) => f.name === name);
+                    setPayload({
+                      mediaPath: name || undefined,
+                      mediaType:
+                        name && meta && meta.mediaType !== 'none'
+                          ? meta.mediaType
+                          : name
+                            ? mediaType || undefined
+                            : undefined,
+                    });
+                  }}
+                >
+                  <option value="">없음</option>
+                  {files.map((f) => (
+                    <option key={f.name} value={f.name}>
+                      {f.name} ({f.mediaType})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                종류
+                <select
+                  value={mediaType}
+                  onChange={(e) =>
+                    setPayload({
+                      mediaType: e.target.value || undefined,
+                    })
+                  }
+                >
+                  <option value="">자동</option>
+                  <option value="video">video</option>
+                  <option value="audio">audio</option>
+                  <option value="image">image</option>
+                  <option value="none">none</option>
+                </select>
+              </label>
+            </div>
+
+            {files.length === 0 && (
+              <p className="hint">아직 라이브러리가 비어 있습니다. 아래에서 파일을 올리세요.</p>
+            )}
+
+            <div className="upload-row">
+              <label className={`file-btn${mediaBusy ? ' disabled' : ''}`}>
+                {mediaBusy ? '올리는 중…' : '파일 올리기'}
+                <input
+                  id={fileInputId}
+                  type="file"
+                  accept="video/*,audio/*,image/*"
+                  disabled={mediaBusy}
+                  onChange={(e) => {
+                    void onUpload(e.target.files);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                className="mini"
+                disabled={mediaBusy}
+                onClick={() => void reloadFiles()}
+              >
+                목록 새로고침
+              </button>
+              {mediaPath && (
+                <span className="hint mono-hint">선택: {mediaPath}</span>
+              )}
+            </div>
+
+            <label>
+              자막
+              <textarea
+                rows={2}
+                value={subtitleText}
+                placeholder="무대·출력에 띄울 자막"
+                onChange={(e) => setPayload({ subtitleText: e.target.value })}
+              />
+            </label>
+
+            <label>
+              오디오 장치 ID (선택)
+              <input
+                value={audioDeviceId}
+                placeholder="비우면 기본"
+                onChange={(e) => setPayload({ audioDeviceId: e.target.value })}
+              />
+            </label>
+
+            {mediaError && <p className="form-error">{mediaError}</p>}
+          </fieldset>
+        </div>
+
+        <footer className="modal-actions modal-foot">
           <button type="button" onClick={onClose}>
             취소
           </button>
@@ -294,7 +321,7 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
           >
             저장
           </button>
-        </div>
+        </footer>
       </div>
     </div>
   );

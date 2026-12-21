@@ -60,12 +60,20 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
       <p className="hint">
         CSV·XLSX는 오프라인 가능. JPG·PNG·PDF는 .env의 AI 키 + 인터넷 필요.
       </p>
-      <input
-        type="file"
-        accept=".csv,.xlsx,.xls,.jpg,.jpeg,.png,.pdf"
-        disabled={busy || working}
-        onChange={(e) => void onFile(e.target.files?.[0] ?? null)}
-      />
+      <div className="upload-row">
+        <label className={`file-btn${busy || working ? ' disabled' : ''}`}>
+          {working ? '불러오는 중…' : '큐시트 파일 선택'}
+          <input
+            type="file"
+            accept=".csv,.xlsx,.xls,.jpg,.jpeg,.png,.pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            disabled={busy || working}
+            onChange={(e) => {
+              void onFile(e.target.files?.[0] ?? null);
+              e.target.value = '';
+            }}
+          />
+        </label>
+      </div>
       {method && <p className="hint">방식: {method}</p>}
       {preview && (
         <div className="import-preview">
