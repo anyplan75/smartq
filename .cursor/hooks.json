@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/deny-deploy.sh",
+        "matcher": "ios-testflight-upload(\\.sh)?|mac-testflight-upload(\\.sh)?|package-mac-hub(\\.sh)?|build:mac-hub|asc-ensure-apps(\\.py)?|altool\\s+--upload-app|xcrun\\s+altool|notarytool\\s+submit|xcrun\\s+notarytool|transporter|fastlane\\s+(beta|upload|deliver|pilot|supply)|bundle\\s+exec\\s+fastlane|electron-builder.*--publish\\s+(?!never\\b)\\S+|gradlew?\\s+.*?(assembleRelease|bundleRelease|publish)|bundletool|\\bapk\\b.*upload|upload.*\\bapk\\b|app-store-connect|xcodebuild\\s+(-exportArchive|archive\\b)",
+        "failClosed": true,
+        "timeout": 15
+      }
+    ]
+  }
+}

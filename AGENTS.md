@@ -3,11 +3,13 @@
 ## 시작 시 읽기 (토큰 절약)
 
 1. `AGENTS.md` (이 파일)
-2. `작업인계.md`
-3. `작업일지.md` **맨 위 2~3개만**
-4. `전체구조안내서.md`는 **필요한 절만** grep/부분 읽기
+2. `.cursor/rules/usage.mdc` (항상 적용 · 배포 금지·실패 중단·실기 전 문서 금지)
+3. `작업인계.md`
+4. `작업일지.md` **맨 위 2~3개만**
+5. `전체구조안내서.md`는 **필요한 절만** grep/부분 읽기
 
 금지: `node_modules/`, `dist*/`, `data/backups/` 전체, 비밀 파일(`.env`) 내용 출력.
+배포·업로드: 사용자가 「배포해」라고 하기 전 금지 (`.cursor/hooks.json`이 셸도 차단).
 
 ## 프로젝트 한 줄
 
@@ -29,7 +31,9 @@
 | `apple/` | 네이티브 앱 (xcodegen) — iOS Universal + Mac |
 | `secrets/` · `.env` | 민감정보·`SMARTQ_AI_API_KEY` (코드에 직접 넣지 않음) |
 | `scripts/verify.sh` | 터미널 검증 |
-| `scripts/ios-testflight-upload.sh` · `mac-testflight-upload.sh` | TestFlight 업로드 |
+| `scripts/ios-testflight-upload.sh` · `mac-testflight-upload.sh` | TestFlight 업로드 (승인 전 훅 차단) |
+| `.cursor/rules/usage.mdc` | 토큰·무단 배포 가드 규칙 |
+| `.cursor/hooks.json` | 배포·업로드 셸 `beforeShellExecution` Deny |
 
 ## 네이티브 앱 번들 ID
 
@@ -51,4 +55,4 @@ ASC API 키·서명 키체인은 `~/.appstoreconnect/` (커밋 금지).
 - 한국어 설명·주석·문서
 - 새 비밀은 `.env` / `secrets/` 분리, `.gitignore` 확인
 - 구조가 바뀌면 `전체구조안내서.md` 갱신
-- 끝나면 `작업인계.md` · `작업일지.md` 갱신 후 PR/푸시
+- 실기 검증 후에만 `작업인계.md` · `작업일지.md` 갱신 후 PR/푸시 (`usage.mdc` 우선)
