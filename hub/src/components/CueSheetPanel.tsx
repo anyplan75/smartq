@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Cue, CuePart, HubStatus } from '../../../shared/types';
 import { PART_LABEL } from '../format';
+import { AddCueModal } from './AddCueModal';
 import { CueEditModal } from './CueEditModal';
 
 type Filter = 'ALL' | CuePart;
@@ -11,12 +12,20 @@ interface Props {
   onGoto: (id: string) => void;
   onSkip: (id: string, skipped: boolean) => void;
   onReorder: (ids: string[]) => void;
-  onAdd: () => void;
+  onAdd: (partial?: Partial<Cue>) => void;
   onEdit: (cue: Cue) => void;
   onDelete: (id: string) => void;
   onSplit: (id: string) => void;
   onMerge: (a: string, b: string) => void;
   onJump: (id: string) => void;
+}
+
+function cueMediaLabel(cue: Cue): string | null {
+  const path = cue.payload?.mediaPath;
+  if (typeof path === 'string' && path.trim()) return path.trim();
+  const sub = cue.payload?.subtitleText;
+  if (typeof sub === 'string' && sub.trim()) return '자막';
+  return null;
 }
 
 export function CueSheetPanel({
@@ -36,6 +45,7 @@ export function CueSheetPanel({
   const [dragId, setDragId] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<Cue | null>(null);
+  const [adding, setAdding] = useState(false);
   const live = status.settings.showMode === 'LIVE';
 
   const tops = useMemo(
@@ -106,7 +116,11 @@ export function CueSheetPanel({
       </div>
 
       <div className="sheet-toolbar">
-        <button type="button" disabled={busy || live} onClick={onAdd}>
+        <button
+          type="button"
+          disabled={busy || live}
+          onClick={() => setAdding(true)}
+        >
           추가
         </button>
         <button
@@ -154,6 +168,7 @@ export function CueSheetPanel({
                 <span className="cue-memo">{cue.memo || cue.id}</span>
                 <span className="cue-meta">
                   {PART_LABEL[cue.part]} · {cue.kind} · {cue.durationSec}s
+                  {cueMediaLabel(cue) ? ` · 📎 ${cueMediaLabel(cue)}` : ''}
                 </span>
               </button>
               <div className="cue-actions">
@@ -202,7 +217,16 @@ export function CueSheetPanel({
                   type="button"
                   className="mini danger-text"
                   disabled={busy || live}
-                  onClick={() => onDelete(cue.id)}
+                  onClick={() => {
+                    const label = cue.memo || cue.id;
+                    if (
+                      window.confirm(
+                        `큐 「${label}」을(를) 삭제할까요?\n(UNDO로 되돌릴 수 있습니다)`,
+                      )
+                    ) {
+                      onDelete(cue.id);
+                    }
+                  }}
                 >
                   삭제
                 </button>
@@ -214,6 +238,16 @@ export function CueSheetPanel({
           <li className="cue-empty">이 필터에 큐가 없습니다</li>
         )}
       </ul>
+
+      {adding && (
+        <AddCueModal
+          onClose={() => setAdding(false)}
+          onCreate={(partial) => {
+            onAdd(partial);
+            setAdding(false);
+          }}
+        />
+      )}
 
       {editing && (
         <CueEditModal
