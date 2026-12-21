@@ -27,7 +27,7 @@ open SmartQ.xcodeproj
 Archive 전: `../scripts/sync-hub-bundle-for-mac.sh` (TF 스크립트가 자동 실행)
 
 SDK 원본은 `../sdk/ShowClient.swift`를 프로젝트에 포함합니다.
-버전: Marketing `1.1.0` · Build `8`
+버전: Marketing `1.1.0` · Build `9`
 
 ## TestFlight
 
