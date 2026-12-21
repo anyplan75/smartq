@@ -14,7 +14,7 @@ settings:
     SWIFT_VERSION: "5.0"
     DEVELOPMENT_TEAM: ZJYZ656BL8
     CODE_SIGN_STYLE: Automatic
-    CURRENT_PROJECT_VERSION: "4"
+    CURRENT_PROJECT_VERSION: "5"
     MARKETING_VERSION: "1.1.0"
     ENABLE_PREVIEWS: YES
 targets:
@@ -74,5 +74,26 @@ targets:
           - "$(inherited)"
           - "@executable_path/../Frameworks"
         MACOSX_DEPLOYMENT_TARGET: "13.0"
+    postCompileScripts:
+      - name: Sign HubBundle Node
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          NODE="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/HubBundle/node"
+          ENTITLEMENTS="${SRCROOT}/SmartQMac/HubNode.entitlements"
+          if [[ ! -f "$NODE" ]]; then
+            echo "warning: HubBundle/node 없음 — sync-hub-bundle-for-mac.sh 를 먼저 실행하세요."
+            exit 0
+          fi
+          chmod +x "$NODE"
+          xattr -cr "$NODE" 2>/dev/null || true
+          if [[ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" && "${EXPANDED_CODE_SIGN_IDENTITY}" != "-" && -f "$ENTITLEMENTS" ]]; then
+            echo "HubBundle/node 재서명: ${EXPANDED_CODE_SIGN_IDENTITY}"
+            codesign --force --options runtime --sign "${EXPANDED_CODE_SIGN_IDENTITY}" \
+              --entitlements "$ENTITLEMENTS" "$NODE"
+            codesign -dv --entitlements :- "$NODE" 2>&1 | head -40 || true
+          else
+            echo "warning: 코드사인 신원 없음 — node 재서명 생략"
+          fi
     scheme:
       testTargets: []

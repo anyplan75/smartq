@@ -46,3 +46,6 @@ coverage/
 # 맥 앱에 넣는 허브 런타임 번들 (scripts/sync-hub-bundle-for-mac.sh 로 생성)
 apple/SmartQMac/HubBundle/**
 !apple/SmartQMac/HubBundle/.gitkeep
+
+# 공식 Node 배포판 캐시 (sync-hub-bundle-for-mac.sh)
+.cache/

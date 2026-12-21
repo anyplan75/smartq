@@ -19,9 +19,12 @@ struct UnifiedHubScreen: View {
                         .foregroundStyle(.secondary)
                     if let err = hub.lastError {
                         Text(err)
+                            .font(.system(.footnote, design: .monospaced))
                             .foregroundStyle(.red)
-                            .multilineTextAlignment(.center)
+                            .multilineTextAlignment(.leading)
+                            .textSelection(.enabled)
                             .padding()
+                            .frame(maxWidth: 640)
                         Button("다시 시도") { boot() }
                     }
                 }

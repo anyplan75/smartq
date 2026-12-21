@@ -169,6 +169,7 @@
 			buildPhases = (
 				E2DE38E52A1AF92933DE1972 /* Sources */,
 				023FCF833565867298785879 /* Resources */,
+				C8E91F204A7B6D5E3F2A1B09 /* Sign HubBundle Node */,
 			);
 			buildRules = (
 			);
@@ -241,6 +242,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		C8E91F204A7B6D5E3F2A1B09 /* Sign HubBundle Node */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Sign HubBundle Node";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -euo pipefail\nNODE=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/HubBundle/node\"\nENTITLEMENTS=\"${SRCROOT}/SmartQMac/HubNode.entitlements\"\nif [ ! -f \"$NODE\" ]; then\n  echo \"warning: HubBundle/node 없음 — sync-hub-bundle-for-mac.sh 를 먼저 실행하세요.\"\n  exit 0\nfi\nchmod +x \"$NODE\"\nxattr -cr \"$NODE\" 2>/dev/null || true\nif [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ] && [ \"${EXPANDED_CODE_SIGN_IDENTITY}\" != \"-\" ] && [ -f \"$ENTITLEMENTS\" ]; then\n  echo \"HubBundle/node 재서명: ${EXPANDED_CODE_SIGN_IDENTITY}\"\n  codesign --force --options runtime --sign \"${EXPANDED_CODE_SIGN_IDENTITY}\" --entitlements \"$ENTITLEMENTS\" \"$NODE\"\n  codesign -dv --entitlements :- \"$NODE\" 2>&1 | head -40 || true\nelse\n  echo \"warning: 코드사인 신원 없음 — node 재서명 생략\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		50B171B5F11AFE8C9D68BD99 /* Sources */ = {
@@ -358,7 +381,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = ZJYZ656BL8;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -461,7 +484,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = ZJYZ656BL8;
 				ENABLE_PREVIEWS = YES;
