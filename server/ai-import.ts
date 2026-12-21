@@ -1,6 +1,6 @@
 /**
  * AI/표 기반 큐시트 가져오기
- * - CSV/XLSX: 인터넷 없이 로컬 파싱 가능
+ * - CSV/XLSX: 인터넷·AI 키 없이 로컬 파싱 (실패해도 AI 경로로 넘어가지 않음)
  * - JPG/PNG/PDF: SMARTQ_AI_API_KEY + 인터넷 있을 때만 AI 추출
  */
 
@@ -19,6 +19,9 @@ const PARTS: CuePart[] = [
   'INTERCOM',
   'SUBTITLE',
 ];
+
+const TABLE_EXTS = new Set(['.csv', '.xlsx', '.xls']);
+const AI_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.pdf']);
 
 export interface AiImportResult {
   ok: boolean;
@@ -96,6 +99,42 @@ function buildPreview(cues: Cue[], title: string): CueSheet {
   };
 }
 
+function fail(
+  method: AiImportResult['method'],
+  error: string,
+  warnings: string[] = [],
+): AiImportResult {
+  return {
+    ok: false,
+    method,
+    cues: [],
+    previewSheet: buildPreview([], '빈 미리보기'),
+    warnings,
+    error,
+  };
+}
+
+/** 확장자·MIME으로 표 파일 여부 판단 (이름 없는 업로드도 MIME으로 보완) */
+export function isTableImportFile(originalName: string, mime: string): boolean {
+  const ext = path.extname(originalName).toLowerCase();
+  if (TABLE_EXTS.has(ext)) return true;
+  const m = (mime || '').toLowerCase();
+  return (
+    m === 'text/csv' ||
+    m === 'application/csv' ||
+    m === 'text/comma-separated-values' ||
+    m === 'application/vnd.ms-excel' ||
+    m === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  );
+}
+
+export function isAiImportFile(originalName: string, mime: string): boolean {
+  const ext = path.extname(originalName).toLowerCase();
+  if (AI_EXTS.has(ext)) return true;
+  const m = (mime || '').toLowerCase();
+  return m.startsWith('image/') || m === 'application/pdf';
+}
+
 /** OpenAI 호환 Chat Completions (비전/텍스트) */
 export async function importWithAi(opts: {
   filePath: string;
@@ -104,11 +143,20 @@ export async function importWithAi(opts: {
 }): Promise<AiImportResult> {
   const warnings: string[] = [];
   const ext = path.extname(opts.originalName).toLowerCase();
+  const tableFile = isTableImportFile(opts.originalName, opts.mime);
+  const aiFile = isAiImportFile(opts.originalName, opts.mime);
 
-  // 표 형식은 로컬 우선
-  if (ext === '.csv' || ext === '.xlsx' || ext === '.xls') {
+  // 표 형식은 로컬만 — 실패해도 AI 키 안내로 넘어가지 않음
+  if (tableFile) {
     try {
       const cues = parseTableFile(opts.filePath);
+      if (cues.length === 0) {
+        return fail(
+          'local-table',
+          '표에서 큐 행을 찾지 못했습니다. CSV/XLSX 헤더(memo·part·durationSec 또는 한글 열)와 내용을 확인하세요. AI 키는 필요 없습니다.',
+          warnings,
+        );
+      }
       return {
         ok: true,
         method: 'local-table',
@@ -117,8 +165,21 @@ export async function importWithAi(opts: {
         warnings,
       };
     } catch (err) {
-      warnings.push(`표 파싱 실패: ${err instanceof Error ? err.message : String(err)}`);
+      return fail(
+        'local-table',
+        `표 파일 파싱 실패: ${err instanceof Error ? err.message : String(err)}. CSV/XLSX 형식을 확인하세요. AI 키는 필요 없습니다.`,
+        warnings,
+      );
     }
+  }
+
+  // 이미지/PDF가 아니면 AI도 시도하지 않음
+  if (!aiFile) {
+    return fail(
+      'local-table',
+      `지원하지 않는 파일입니다 (${opts.originalName || ext || opts.mime || '이름 없음'}). CSV·XLSX는 키 없이 가져올 수 있고, JPG·PNG·PDF만 AI 키가 필요합니다.`,
+      warnings,
+    );
   }
 
   const apiKey = process.env.SMARTQ_AI_API_KEY || '';
@@ -129,15 +190,11 @@ export async function importWithAi(opts: {
   const model = process.env.SMARTQ_AI_MODEL || 'gpt-4o-mini';
 
   if (!apiKey) {
-    return {
-      ok: false,
-      method: 'ai',
-      cues: [],
-      previewSheet: buildPreview([], '빈 미리보기'),
+    return fail(
+      'ai',
+      '선택한 파일은 이미지/PDF입니다. AI 추출에는 SMARTQ_AI_API_KEY(.env)와 인터넷이 필요합니다. 표 파일(CSV/XLSX)을 고르면 키 없이 오프라인으로 가져올 수 있습니다.',
       warnings,
-      error:
-        '이미지/PDF AI 추출에는 SMARTQ_AI_API_KEY(.env)와 인터넷이 필요합니다. CSV/XLSX는 오프라인 가능합니다.',
-    };
+    );
   }
 
   // 간단한 연결 확인
@@ -150,14 +207,7 @@ export async function importWithAi(opts: {
     }).catch(() => null);
     clearTimeout(t);
   } catch {
-    return {
-      ok: false,
-      method: 'ai',
-      cues: [],
-      previewSheet: buildPreview([], '빈 미리보기'),
-      warnings,
-      error: 'AI API에 연결할 수 없습니다. 인터넷 연결을 확인하세요.',
-    };
+    return fail('ai', 'AI API에 연결할 수 없습니다. 인터넷 연결을 확인하세요.', warnings);
   }
 
   const buf = fs.readFileSync(opts.filePath);
@@ -201,14 +251,7 @@ export async function importWithAi(opts: {
 
   if (!res.ok) {
     const text = await res.text();
-    return {
-      ok: false,
-      method: 'ai',
-      cues: [],
-      previewSheet: buildPreview([], '빈 미리보기'),
-      warnings,
-      error: `AI API 오류 (${res.status}): ${text.slice(0, 200)}`,
-    };
+    return fail('ai', `AI API 오류 (${res.status}): ${text.slice(0, 200)}`, warnings);
   }
 
   const data = (await res.json()) as {
@@ -217,14 +260,7 @@ export async function importWithAi(opts: {
   const content = data.choices?.[0]?.message?.content ?? '[]';
   const jsonMatch = content.match(/\[[\s\S]*\]/);
   if (!jsonMatch) {
-    return {
-      ok: false,
-      method: 'ai',
-      cues: [],
-      previewSheet: buildPreview([], '빈 미리보기'),
-      warnings,
-      error: 'AI 응답에서 JSON 배열을 찾지 못했습니다',
-    };
+    return fail('ai', 'AI 응답에서 JSON 배열을 찾지 못했습니다', warnings);
   }
 
   const parsed = JSON.parse(jsonMatch[0]) as Record<string, unknown>[];

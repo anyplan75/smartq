@@ -121,13 +121,13 @@ export function MediaOutputPanel({ busy }: Props) {
     <section className="panel-box">
       <h3>미디어 라이브러리 · 출력</h3>
       <p className="hint">
-        여기에 올린 파일을 큐 「수정」에서 골라 붙입니다. GO 하면 출력 창이 재생합니다.
+        영상·음성·이미지를 올리면 큐 「수정」에서 붙일 수 있습니다. AI 키는 필요 없습니다.
       </p>
 
       <div className="media-lib">
         <div className="row-actions">
-          <label className="file-btn">
-            파일 올리기
+          <label className={`file-btn${busy || libBusy ? ' disabled' : ''}`}>
+            {libBusy ? '올리는 중…' : '파일 올리기'}
             <input
               type="file"
               accept="video/*,audio/*,image/*"
@@ -148,7 +148,7 @@ export function MediaOutputPanel({ busy }: Props) {
         </div>
         {libError && <p className="form-error">{libError}</p>}
         {files.length === 0 ? (
-          <p className="hint">아직 파일이 없습니다. 영상·음성·이미지를 올리세요.</p>
+          <p className="hint">아직 파일이 없습니다. 「파일 올리기」로 선택하세요 (오프라인·키 불필요).</p>
         ) : (
           <ul className="media-file-list">
             {files.map((f) => (

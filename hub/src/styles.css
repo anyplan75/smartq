@@ -710,6 +710,7 @@ button.primary {
 }
 
 .file-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 2.2rem;
@@ -719,11 +720,24 @@ button.primary {
   background: var(--bg-elev);
   color: var(--text);
   cursor: pointer;
+  cursor: pointer;
   font-size: 0.85rem;
 }
 
+/* WKWebView: display:none 이면 파일 패널이 안 뜨는 경우가 있어 화면 밖 배치 */
 .file-btn input {
-  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+
+.file-btn.secondary {
+  background: transparent;
+  border-style: dashed;
 }
 
 .modal h3 {
