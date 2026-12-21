@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import WebKit
 
@@ -66,13 +67,21 @@ struct UnifiedHubScreen: View {
     }
 }
 
+/// 허브 UI WebView — 큐시트/미디어 `<input type=file>` 을 위해 파일 패널 필수
 struct HubWebView: NSViewRepresentable {
     let url: URL
 
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
         let view = WKWebView(frame: .zero, configuration: config)
         view.setValue(false, forKey: "drawsBackground")
+        view.uiDelegate = context.coordinator
+        view.navigationDelegate = context.coordinator
         view.load(URLRequest(url: url))
         return view
     }
@@ -80,6 +89,39 @@ struct HubWebView: NSViewRepresentable {
     func updateNSView(_ nsView: WKWebView, context: Context) {
         if nsView.url != url {
             nsView.load(URLRequest(url: url))
+        }
+    }
+
+    final class Coordinator: NSObject, WKUIDelegate, WKNavigationDelegate {
+        /// HTML file input → 시스템 파일 열기 창
+        func webView(
+            _ webView: WKWebView,
+            runOpenPanelWith parameters: WKOpenPanelParameters,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping ([URL]?) -> Void
+        ) {
+            let panel = NSOpenPanel()
+            panel.canChooseFiles = true
+            panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+            if #available(macOS 10.13.4, *) {
+                panel.canChooseDirectories = parameters.allowsDirectories
+            } else {
+                panel.canChooseDirectories = false
+            }
+            panel.canCreateDirectories = false
+            panel.message = "큐시트·미디어 파일을 선택하세요"
+            panel.prompt = "선택"
+
+            guard let window = webView.window else {
+                // 창이 없으면 앱 모달로
+                panel.begin { response in
+                    completionHandler(response == .OK ? panel.urls : nil)
+                }
+                return
+            }
+            panel.beginSheetModal(for: window) { response in
+                completionHandler(response == .OK ? panel.urls : nil)
+            }
         }
     }
 }
