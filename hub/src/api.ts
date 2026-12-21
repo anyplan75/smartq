@@ -206,6 +206,34 @@ export async function postMediaValidate(
   );
 }
 
+export interface MediaFileInfo {
+  name: string;
+  size: number;
+  mtimeMs?: number;
+  mediaType: 'video' | 'audio' | 'image' | 'none';
+}
+
+export async function fetchMediaList(): Promise<{ ok: boolean; files: MediaFileInfo[] }> {
+  return parse(await fetch('/api/media', { headers: headers() }));
+}
+
+export async function uploadMediaFile(file: File): Promise<{ ok: boolean; file: MediaFileInfo }> {
+  const fd = new FormData();
+  fd.append('file', file);
+  const h: Record<string, string> = {};
+  if (token) h['x-smartq-token'] = token;
+  return parse(await fetch('/api/media/upload', { method: 'POST', headers: h, body: fd }));
+}
+
+export async function deleteMediaFile(name: string): Promise<{ ok: boolean; name: string }> {
+  return parse(
+    await fetch(`/api/media/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+      headers: headers(),
+    }),
+  );
+}
+
 export async function postImportPreview(file: File): Promise<{
   ok: boolean;
   method: string;

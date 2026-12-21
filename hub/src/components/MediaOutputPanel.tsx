@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react';
-import { fetchStageQr, postMediaValidate } from '../api';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  deleteMediaFile,
+  fetchMediaList,
+  fetchStageQr,
+  postMediaValidate,
+  uploadMediaFile,
+  type MediaFileInfo,
+} from '../api';
 
 interface DisplayInfo {
   id: number;
@@ -11,6 +18,12 @@ interface Props {
   busy: boolean;
 }
 
+function formatSize(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function MediaOutputPanel({ busy }: Props) {
   const [displays, setDisplays] = useState<DisplayInfo[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -20,6 +33,19 @@ export function MediaOutputPanel({ busy }: Props) {
   const [qr, setQr] = useState<{ url: string; dataUrl: string } | null>(null);
   const [audioDevices, setAudioDevices] = useState<MediaDeviceInfo[]>([]);
   const [audioDeviceId, setAudioDeviceId] = useState('');
+  const [files, setFiles] = useState<MediaFileInfo[]>([]);
+  const [libBusy, setLibBusy] = useState(false);
+  const [libError, setLibError] = useState<string | null>(null);
+
+  const reloadLibrary = useCallback(async () => {
+    try {
+      const res = await fetchMediaList();
+      setFiles(res.files);
+      setLibError(null);
+    } catch (err) {
+      setLibError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
 
   useEffect(() => {
     const smartq = window.smartq;
@@ -34,7 +60,8 @@ export function MediaOutputPanel({ busy }: Props) {
         setAudioDevices(devs.filter((d) => d.kind === 'audiooutput'));
       });
     }
-  }, []);
+    void reloadLibrary();
+  }, [reloadLibrary]);
 
   const openOutput = () => {
     const smartq = window.smartq;
@@ -62,9 +89,90 @@ export function MediaOutputPanel({ busy }: Props) {
     setQr({ url: res.url, dataUrl: res.dataUrl });
   };
 
+  const onUpload = async (list: FileList | null) => {
+    const file = list?.[0];
+    if (!file) return;
+    setLibBusy(true);
+    setLibError(null);
+    try {
+      await uploadMediaFile(file);
+      await reloadLibrary();
+    } catch (err) {
+      setLibError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLibBusy(false);
+    }
+  };
+
+  const onDeleteFile = async (name: string) => {
+    if (!window.confirm(`미디어 파일 「${name}」을(를) 삭제할까요?`)) return;
+    setLibBusy(true);
+    try {
+      await deleteMediaFile(name);
+      await reloadLibrary();
+    } catch (err) {
+      setLibError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLibBusy(false);
+    }
+  };
+
   return (
     <section className="panel-box">
-      <h3>미디어 출력 · 모니터</h3>
+      <h3>미디어 라이브러리 · 출력</h3>
+      <p className="hint">
+        여기에 올린 파일을 큐 「수정」에서 골라 붙입니다. GO 하면 출력 창이 재생합니다.
+      </p>
+
+      <div className="media-lib">
+        <div className="row-actions">
+          <label className="file-btn">
+            파일 올리기
+            <input
+              type="file"
+              accept="video/*,audio/*,image/*"
+              disabled={busy || libBusy}
+              onChange={(e) => {
+                void onUpload(e.target.files);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            disabled={busy || libBusy}
+            onClick={() => void reloadLibrary()}
+          >
+            목록 새로고침
+          </button>
+        </div>
+        {libError && <p className="form-error">{libError}</p>}
+        {files.length === 0 ? (
+          <p className="hint">아직 파일이 없습니다. 영상·음성·이미지를 올리세요.</p>
+        ) : (
+          <ul className="media-file-list">
+            {files.map((f) => (
+              <li key={f.name}>
+                <span className="media-file-name" title={f.name}>
+                  {f.name}
+                </span>
+                <span className="media-file-meta">
+                  {f.mediaType} · {formatSize(f.size)}
+                </span>
+                <button
+                  type="button"
+                  className="mini danger-text"
+                  disabled={busy || libBusy}
+                  onClick={() => void onDeleteFile(f.name)}
+                >
+                  삭제
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       {displays.length > 0 ? (
         <label className="field">
           외부 모니터
@@ -80,12 +188,14 @@ export function MediaOutputPanel({ busy }: Props) {
           </select>
         </label>
       ) : (
-        <p className="hint">Electron에서 모니터 목록을 가져옵니다. 브라우저에서는 새 창으로 엽니다.</p>
+        <p className="hint">
+          Electron에서 모니터 목록을 가져옵니다. 브라우저에서는 새 창으로 엽니다.
+        </p>
       )}
 
       {audioDevices.length > 0 && (
         <label className="field">
-          오디오 출력 장치
+          오디오 출력 장치 (참고용 — 큐 수정에서 장치 ID를 넣을 수 있음)
           <select
             value={audioDeviceId}
             onChange={(e) => setAudioDeviceId(e.target.value)}
@@ -98,6 +208,9 @@ export function MediaOutputPanel({ busy }: Props) {
             ))}
           </select>
         </label>
+      )}
+      {audioDeviceId && (
+        <p className="hint mono-hint">선택 ID: {audioDeviceId}</p>
       )}
 
       <div className="row-actions">
@@ -121,7 +234,9 @@ export function MediaOutputPanel({ busy }: Props) {
           ))}
         </ul>
       )}
-      {issues.length === 0 && <p className="hint">검증 결과 없음 (실행 후 표시)</p>}
+      {issues.length === 0 && (
+        <p className="hint">검증 결과 없음 (실행 후 표시)</p>
+      )}
 
       {qr && (
         <div className="qr-box">

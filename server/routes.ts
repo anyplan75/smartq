@@ -20,6 +20,21 @@ function fail(res: import('express').Response, err: unknown, code = 400): void {
   });
 }
 
+/** 업로드 파일명 정리 (경로 분리·위험 문자 제거) */
+function safeMediaFilename(original: string): string {
+  const base = path.basename(original).replace(/[^\w.\-가-힣()+\s]/gu, '_');
+  const cleaned = base.replace(/\s+/g, '_').replace(/^\.+/, '') || 'media';
+  return cleaned.slice(0, 180);
+}
+
+function guessMediaType(name: string): 'video' | 'audio' | 'image' | 'none' {
+  const ext = path.extname(name).toLowerCase();
+  if (['.mp4', '.webm', '.mov', '.m4v', '.mkv'].includes(ext)) return 'video';
+  if (['.mp3', '.wav', '.aac', '.m4a', '.ogg', '.flac'].includes(ext)) return 'audio';
+  if (['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp'].includes(ext)) return 'image';
+  return 'none';
+}
+
 export function createApiRouter(
   engine: HubEngine,
   store: CueSheetStore,
@@ -207,6 +222,83 @@ export function createApiRouter(
       : []) as MonitorUsage[];
     const issues = validateMedia(store.get(), opts.mediaDir, monitors);
     res.json({ ok: true, issues });
+  });
+
+  /** data/media 파일 목록 */
+  router.get('/media', (_req, res) => {
+    try {
+      const names = fs
+        .readdirSync(opts.mediaDir, { withFileTypes: true })
+        .filter((d) => d.isFile() && !d.name.startsWith('.'))
+        .map((d) => d.name)
+        .sort((a, b) => a.localeCompare(b, 'ko'));
+      const files = names.map((name) => {
+        const abs = path.join(opts.mediaDir, name);
+        const st = fs.statSync(abs);
+        return {
+          name,
+          size: st.size,
+          mtimeMs: st.mtimeMs,
+          mediaType: guessMediaType(name),
+        };
+      });
+      res.json({ ok: true, files });
+    } catch (err) {
+      fail(res, err, 500);
+    }
+  });
+
+  /** 미디어 파일 업로드 → data/media */
+  const mediaUpload = multer({
+    storage: multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, opts.mediaDir),
+      filename: (_req, file, cb) => cb(null, safeMediaFilename(file.originalname)),
+    }),
+    limits: { fileSize: 512 * 1024 * 1024 },
+  });
+
+  router.post('/media/upload', mediaUpload.single('file'), (req, res) => {
+    try {
+      if (!req.file) {
+        fail(res, new Error('file 필드가 필요합니다'));
+        return;
+      }
+      res.json({
+        ok: true,
+        file: {
+          name: req.file.filename,
+          size: req.file.size,
+          mediaType: guessMediaType(req.file.filename),
+        },
+      });
+    } catch (err) {
+      fail(res, err);
+    }
+  });
+
+  /** 미디어 파일 삭제 */
+  router.delete('/media/:name', (req, res) => {
+    try {
+      const name = path.basename(req.params.name);
+      if (!name || name !== req.params.name || name.includes('..')) {
+        fail(res, new Error('잘못된 파일 이름'));
+        return;
+      }
+      const root = path.resolve(opts.mediaDir);
+      const abs = path.join(root, name);
+      if (!abs.startsWith(root + path.sep)) {
+        fail(res, new Error('경로가 허용되지 않습니다'));
+        return;
+      }
+      if (!fs.existsSync(abs)) {
+        fail(res, new Error('파일이 없습니다'), 404);
+        return;
+      }
+      fs.unlinkSync(abs);
+      res.json({ ok: true, name });
+    } catch (err) {
+      fail(res, err);
+    }
   });
 
   /** AI/표 큐시트 업로드 → 미리보기 */

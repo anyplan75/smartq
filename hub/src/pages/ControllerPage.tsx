@@ -113,7 +113,7 @@ export function ControllerPage() {
           onGoto={(id) => void run(() => postGoto(id))}
           onSkip={(id, skipped) => void run(() => postSkip(id, skipped))}
           onReorder={(ids) => void run(() => postReorder(ids))}
-          onAdd={() => void run(() => postAddCue())}
+          onAdd={(partial) => void run(() => postAddCue(partial))}
           onEdit={(cue: Cue) => void run(() => putCue(cue))}
           onDelete={(id) => void run(() => deleteCue(id))}
           onSplit={(id) => void run(() => postSplit(id))}
