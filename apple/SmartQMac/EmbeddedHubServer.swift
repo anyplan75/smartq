@@ -10,6 +10,7 @@ final class EmbeddedHubServer: ObservableObject {
 
     private var process: Process?
     private var logPipe: Pipe?
+    private var logTail = ""
 
     /// Resources/HubBundle 레이아웃: node, dist-server/, dist-hub/, package node_modules 일부
     private var bundleRoot: URL? {
@@ -19,6 +20,7 @@ final class EmbeddedHubServer: ObservableObject {
     func start() {
         guard process == nil else { return }
         lastError = nil
+        logTail = ""
 
         guard let root = bundleRoot,
               FileManager.default.fileExists(atPath: root.path) else {
@@ -46,23 +48,45 @@ final class EmbeddedHubServer: ObservableObject {
         proc.currentDirectoryURL = root
 
         var env = ProcessInfo.processInfo.environment
+        // 샌드박스·홈브류 잔여 경로가 Node를 깨뜨리지 않게 정리
+        for key in ["DYLD_LIBRARY_PATH", "DYLD_FALLBACK_LIBRARY_PATH", "DYLD_INSERT_LIBRARIES", "NODE_OPTIONS"] {
+            env.removeValue(forKey: key)
+        }
         env["SMARTQ_ROOT"] = root.path
         env["SMARTQ_PORT"] = String(port)
         env["SMARTQ_HOST"] = "0.0.0.0"
         env["SMARTQ_DATA_DIR"] = dataDir.path
+        env["NODE_ENV"] = "production"
         env["NODE_PATH"] = root.appendingPathComponent("node_modules").path
+        env["TMPDIR"] = FileManager.default.temporaryDirectory.path
+        env["HOME"] = FileManager.default.homeDirectoryForCurrentUser.path
         proc.environment = env
 
         let pipe = Pipe()
         proc.standardOutput = pipe
         proc.standardError = pipe
         logPipe = pipe
+        startLogReader(pipe: pipe)
 
         proc.terminationHandler = { [weak self] p in
             Task { @MainActor in
                 self?.isRunning = false
+                self?.flushLog(pipe: pipe)
                 if p.terminationStatus != 0 {
-                    self?.lastError = "허브 서버가 종료되었습니다 (code \(p.terminationStatus))"
+                    let reason: String
+                    if p.terminationReason == .uncaughtSignal {
+                        // SIGABRT == 6 → 화면에 "code 6"으로 보이던 원인
+                        reason = "신호 \(p.terminationStatus) (SIGABRT=6이면 샌드박스·Node 서명/JIT 문제)"
+                    } else {
+                        reason = "종료 코드 \(p.terminationStatus)"
+                    }
+                    let log = self?.logTail.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                    if log.isEmpty {
+                        self?.lastError = "허브 서버가 종료되었습니다 (\(reason))"
+                    } else {
+                        let clip = String(log.suffix(600))
+                        self?.lastError = "허브 서버가 종료되었습니다 (\(reason))\n\(clip)"
+                    }
                 }
                 self?.process = nil
             }
@@ -73,7 +97,6 @@ final class EmbeddedHubServer: ObservableObject {
             process = proc
             isRunning = true
             hubURL = URL(string: "http://127.0.0.1:\(port)")!
-            // 기동 직후 health 폴링은 화면에서
         } catch {
             lastError = error.localizedDescription
             process = nil
@@ -92,5 +115,30 @@ final class EmbeddedHubServer: ObservableObject {
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
         return base.appendingPathComponent("SmartQ", isDirectory: true)
             .appendingPathComponent("data", isDirectory: true)
+    }
+
+    private func startLogReader(pipe: Pipe) {
+        pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            guard !data.isEmpty, let chunk = String(data: data, encoding: .utf8) else { return }
+            Task { @MainActor in
+                self?.appendLog(chunk)
+            }
+        }
+    }
+
+    private func flushLog(pipe: Pipe) {
+        pipe.fileHandleForReading.readabilityHandler = nil
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        if let chunk = String(data: data, encoding: .utf8), !chunk.isEmpty {
+            appendLog(chunk)
+        }
+    }
+
+    private func appendLog(_ chunk: String) {
+        logTail += chunk
+        if logTail.count > 4000 {
+            logTail = String(logTail.suffix(3000))
+        }
     }
 }
