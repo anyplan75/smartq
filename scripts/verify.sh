@@ -22,8 +22,9 @@ fi
 echo "==> 2) 타입체크"
 npm run typecheck
 
-echo "==> 3) 프로토콜 단위 검증"
+echo "==> 3) 프로토콜·가져오기 단위 검증"
 npm run test:protocol
+npx tsx scripts/verify-ai-import.ts
 
 echo "==> 4) 허브 서버 기동"
 # 잔여 프로세스 정리
@@ -132,6 +133,25 @@ echo "$BANNER" | grep -q '검증 배너'
 IMPORT="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/import/preview" -F "file=@${ROOT}/scripts/fixtures/sample-cues.csv")"
 echo "$IMPORT" | grep -q '"ok":true'
 echo "$IMPORT" | grep -q 'local-table'
+
+# 이미지·깨진 표: AI 키 없이도 CSV 경로가 막히지 않는지 / 오안내 없는지
+unset SMARTQ_AI_API_KEY || true
+PNG_TMP="$(mktemp /tmp/smartq-import-XXXX.png)"
+printf '\x89PNG\r\n\x1a\n' > "$PNG_TMP"
+IMG_CODE="$(curl -s -o /tmp/smartq-import-img.json -w '%{http_code}' -X POST "http://127.0.0.1:${PORT}/api/import/preview" -F "file=@${PNG_TMP};type=image/png;filename=shot.png")"
+rm -f "$PNG_TMP"
+test "$IMG_CODE" = "400"
+grep -q '이미지/PDF' /tmp/smartq-import-img.json
+grep -q 'CSV/XLSX' /tmp/smartq-import-img.json
+
+BAD_XLSX="$(mktemp /tmp/smartq-import-XXXX.xlsx)"
+echo 'not-xlsx' > "$BAD_XLSX"
+BAD_CODE="$(curl -s -o /tmp/smartq-import-bad.json -w '%{http_code}' -X POST "http://127.0.0.1:${PORT}/api/import/preview" -F "file=@${BAD_XLSX};filename=broken.xlsx")"
+rm -f "$BAD_XLSX"
+test "$BAD_CODE" = "400"
+grep -Eq '표에서 큐 행을 찾지 못했습니다|표 파일 파싱 실패' /tmp/smartq-import-bad.json
+! grep -q 'SMARTQ_AI_API_KEY' /tmp/smartq-import-bad.json
+grep -q 'AI 키는 필요 없습니다' /tmp/smartq-import-bad.json
 
 VAL="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/media/validate" -H 'Content-Type: application/json' -d '{"monitors":[{"displayId":1,"role":"output"},{"displayId":1,"role":"stage"}]}')"
 echo "$VAL" | grep -q '"issues"'

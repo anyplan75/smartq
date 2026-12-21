@@ -21,6 +21,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.electron.json --noEmit && npm --prefix ui-prototype run typecheck",
     "verify": "bash scripts/verify.sh",
     "test:protocol": "tsx scripts/verify-protocol.ts",
+    "test:import": "tsx scripts/verify-ai-import.ts",
     "test:sdk": "tsx scripts/verify-sdk.ts"
   },
   "engines": {

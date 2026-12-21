@@ -8,25 +8,35 @@ interface Props {
   onError: (msg: string) => void;
 }
 
+const TABLE_ACCEPT =
+  '.csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const AI_ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf,image/*,application/pdf';
+
 export function AiImportPanel({ busy, onApplied, onError }: Props) {
   const [preview, setPreview] = useState<CueSheet | null>(null);
   const [method, setMethod] = useState<string>('');
   const [working, setWorking] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const onFile = async (file: File | null) => {
     if (!file) return;
     setWorking(true);
+    setLocalError(null);
     try {
       const result = await postImportPreview(file);
       if (!result.ok) {
-        onError(result.error || '가져오기 실패');
+        const msg = result.error || '가져오기 실패';
+        setLocalError(msg);
+        onError(msg);
         setPreview(null);
         return;
       }
       setPreview(result.previewSheet);
       setMethod(result.method);
     } catch (err) {
-      onError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setLocalError(msg);
+      onError(msg);
     } finally {
       setWorking(false);
     }
@@ -43,30 +53,51 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
   const apply = async () => {
     if (!preview) return;
     setWorking(true);
+    setLocalError(null);
     try {
       await postImportApply(preview);
       setPreview(null);
+      setMethod('');
       onApplied();
     } catch (err) {
-      onError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setLocalError(msg);
+      onError(msg);
     } finally {
       setWorking(false);
     }
   };
 
+  const disabled = busy || working;
+
   return (
     <section className="panel-box">
-      <h3>AI / 표 큐시트 가져오기</h3>
+      <h3>큐시트 가져오기</h3>
       <p className="hint">
-        CSV·XLSX는 오프라인 가능. JPG·PNG·PDF는 .env의 AI 키 + 인터넷 필요.
+        <strong>CSV·XLSX</strong>는 AI 키·인터넷 없이 바로 불러옵니다.
+      </p>
+      <p className="hint">
+        사진·PDF만 `.env`의 <code>SMARTQ_AI_API_KEY</code>와 인터넷이 필요합니다.
       </p>
       <div className="upload-row">
-        <label className={`file-btn${busy || working ? ' disabled' : ''}`}>
-          {working ? '불러오는 중…' : '큐시트 파일 선택'}
+        <label className={`file-btn${disabled ? ' disabled' : ''}`}>
+          {working ? '불러오는 중…' : 'CSV·XLSX 선택'}
           <input
             type="file"
-            accept=".csv,.xlsx,.xls,.jpg,.jpeg,.png,.pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            disabled={busy || working}
+            accept={TABLE_ACCEPT}
+            disabled={disabled}
+            onChange={(e) => {
+              void onFile(e.target.files?.[0] ?? null);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        <label className={`file-btn secondary${disabled ? ' disabled' : ''}`}>
+          {working ? '불러오는 중…' : '사진·PDF (AI)'}
+          <input
+            type="file"
+            accept={AI_ACCEPT}
+            disabled={disabled}
             onChange={(e) => {
               void onFile(e.target.files?.[0] ?? null);
               e.target.value = '';
@@ -74,7 +105,12 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
           />
         </label>
       </div>
-      {method && <p className="hint">방식: {method}</p>}
+      {localError && <p className="form-error">{localError}</p>}
+      {method && (
+        <p className="hint">
+          방식: {method === 'local-table' ? '표 파일(오프라인)' : method === 'ai' ? 'AI 추출' : method}
+        </p>
+      )}
       {preview && (
         <div className="import-preview">
           <table>
@@ -135,7 +171,15 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
             <button type="button" className="primary" disabled={working} onClick={() => void apply()}>
               큐시트에 적용
             </button>
-            <button type="button" disabled={working} onClick={() => setPreview(null)}>
+            <button
+              type="button"
+              disabled={working}
+              onClick={() => {
+                setPreview(null);
+                setMethod('');
+                setLocalError(null);
+              }}
+            >
               취소
             </button>
           </div>
