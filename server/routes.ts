@@ -11,6 +11,7 @@ import type { HubEngine } from './hub-engine.js';
 import type { CueSheetStore } from './cuesheet-store.js';
 import type { Cue, CueSheet, ShowMode } from '../shared/types.js';
 import { importWithAi } from './ai-import.js';
+import { isAiApiKeyConfigured, saveAiApiKey } from './ai-secrets.js';
 import { validateMedia, type MonitorUsage } from './media-validate.js';
 
 function fail(res: import('express').Response, err: unknown, code = 400): void {
@@ -113,6 +114,34 @@ export function createApiRouter(
       return;
     }
     fail(res, new Error('goLockSec(0.5~3)이 필요합니다'));
+  });
+
+  /** OpenAI 키 설정 여부만 (키 문자열은 절대 응답하지 않음) */
+  router.get('/ai-key', (_req, res) => {
+    res.json({
+      ok: true,
+      configured: isAiApiKeyConfigured(opts.dataDir),
+      provider: 'openai',
+      hint: '사진·PDF 가져오기용. CSV·XLSX는 키 없이 됩니다.',
+    });
+  });
+
+  /** OpenAI 키 저장·삭제 — dataDir/secrets/openai-api-key (로컬만, 코드에 넣지 않음) */
+  router.put('/ai-key', (req, res) => {
+    try {
+      const apiKey = typeof req.body?.apiKey === 'string' ? req.body.apiKey : '';
+      const result = saveAiApiKey(opts.dataDir, apiKey);
+      res.json({
+        ok: true,
+        configured: result.configured,
+        provider: 'openai',
+        message: result.configured
+          ? 'OpenAI 키를 저장했습니다. 사진·PDF 가져오기에 바로 쓰입니다.'
+          : 'OpenAI 키를 지웠습니다.',
+      });
+    } catch (err) {
+      fail(res, err);
+    }
   });
 
   router.post('/skip/:cueId', (req, res) => {

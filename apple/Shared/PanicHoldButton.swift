@@ -10,22 +10,42 @@ struct PanicHoldButton: View {
     @State private var holding = false
     @State private var holdTask: Task<Void, Never>?
 
+    private var displayText: String {
+        armed ? (vertical ? "확인" : "한 번 더 / 길게") : label
+    }
+
     var body: some View {
         Button {
             // 탭은 onEnded에서 처리
         } label: {
-            Text(armed ? "한 번 더 / 길게" : label)
-                .font(.system(size: vertical ? 18 : 16, weight: .heavy))
-                .tracking(1)
-                .frame(maxWidth: .infinity, maxHeight: vertical ? .infinity : nil)
-                .frame(minHeight: vertical ? 180 : 52)
-                .foregroundStyle(.white)
-                .background(armed || holding ? SQTheme.red : SQTheme.red.opacity(0.25))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(SQTheme.red, lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+            Group {
+                if vertical {
+                    // 좁은 기둥에서 가로 줄바꿈(PANI/C)이 나지 않도록 글자를 세로로 쌓음
+                    VStack(spacing: 2) {
+                        ForEach(Array(displayText.enumerated()), id: \.offset) { _, ch in
+                            Text(String(ch))
+                                .font(.system(size: 16, weight: .heavy))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .frame(minHeight: 180)
+                } else {
+                    Text(displayText)
+                        .font(.system(size: 16, weight: .heavy))
+                        .tracking(1)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 52)
+                }
+            }
+            .foregroundStyle(.white)
+            .background(armed || holding ? SQTheme.red : SQTheme.red.opacity(0.25))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(SQTheme.red, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .simultaneousGesture(

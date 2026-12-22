@@ -60,6 +60,11 @@ final class EmbeddedHubServer: ObservableObject {
         env["NODE_PATH"] = root.appendingPathComponent("node_modules").path
         env["TMPDIR"] = FileManager.default.temporaryDirectory.path
         env["HOME"] = FileManager.default.homeDirectoryForCurrentUser.path
+        // OpenAI 키: 관제 UI가 dataDir/secrets 에 저장 · 또는 AppSettings(UserDefaults)
+        let trimmed = AppSettings.openAiApiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty {
+            env["SMARTQ_AI_API_KEY"] = trimmed
+        }
         proc.environment = env
 
         let pipe = Pipe()

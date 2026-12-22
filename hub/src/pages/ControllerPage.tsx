@@ -20,11 +20,22 @@ import {
   putCue,
 } from '../api';
 import { AiImportPanel } from '../components/AiImportPanel';
+import { AiKeySettings } from '../components/AiKeySettings';
 import { ControlBar } from '../components/ControlBar';
 import { CueSheetPanel } from '../components/CueSheetPanel';
 import { MediaOutputPanel } from '../components/MediaOutputPanel';
 import { TransportBar } from '../components/TransportBar';
 import { useHubConnection } from '../hooks/useHubConnection';
+
+/** 해시 전용 `<a target=_blank>` 는 빈 탭만 열리는 경우가 있어, 전체 URL로 새 창을 연다 */
+function openHubScreen(route: 'stage' | 'sim' | 'pro') {
+  const url = new URL(window.location.href);
+  url.hash = `/${route}`;
+  const opened = window.open(url.toString(), `smartq-${route}`, 'noopener,noreferrer');
+  if (!opened) {
+    window.location.hash = `/${route}`;
+  }
+}
 
 export function ControllerPage() {
   const { status, online, error, syncGen, syncFull, applyStatus } =
@@ -129,41 +140,60 @@ export function ControllerPage() {
               setTimeout(() => setToast(null), 4000);
             }}
           />
+          <AiKeySettings busy={busy || !online} />
           <MediaOutputPanel busy={busy || !online} />
           <section className="panel-box">
             <h3>무대 긴급 메시지</h3>
+            <p className="hint">사회자·무대 타이머 화면에 크게 표시됩니다</p>
             <div className="banner-edit">
               <input
                 value={bannerText}
-                placeholder="사회자 타이머 화면에 표시"
+                placeholder="예: 잠시 대기 · 전원 무대 복귀"
                 onChange={(e) => setBannerText(e.target.value)}
               />
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  void run(() => postStageBanner(bannerText, 'urgent'))
-                }
-              >
-                배너 전송
+              <div className="banner-edit-actions">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(() => postStageBanner(bannerText, 'urgent'))
+                  }
+                >
+                  배너 전송
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void run(() => postStageBanner('', 'info'))}
+                >
+                  지우기
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="panel-box">
+            <h3>화면 · 도구</h3>
+            <div className="tool-actions">
+              <button type="button" className="tool-btn" onClick={() => openHubScreen('stage')}>
+                <span className="tool-btn-title">무대 타이머 열기</span>
+                <span className="tool-btn-desc">
+                  사회자용 큰 남은시간 · 긴급 배너 (별도 창)
+                </span>
               </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void run(() => postStageBanner('', 'info'))}
-              >
-                지우기
+              <button type="button" className="tool-btn" onClick={() => openHubScreen('sim')}>
+                <span className="tool-btn-title">파트 시뮬레이터</span>
+                <span className="tool-btn-desc">
+                  조명·인터컴·음향·영상 가상 클라이언트로 GO/PANIC 점검
+                </span>
+              </button>
+              <button type="button" className="tool-btn" onClick={() => openHubScreen('pro')}>
+                <span className="tool-btn-title">관제 UI 샘플 미리보기</span>
+                <span className="tool-btn-desc">
+                  서버 없이 샘플 큐로 맥·패드·무대 화면만 미리 보는 데모
+                </span>
               </button>
             </div>
-            <a className="linkish" href="#/stage" target="_blank" rel="noreferrer">
-              /stage-display 열기
-            </a>
-            <a className="linkish" href="#/sim" style={{ display: 'block', marginTop: '0.35rem' }}>
-              파트 시뮬레이터 (#/sim)
-            </a>
-            <a className="linkish" href="#/pro" style={{ display: 'block', marginTop: '0.35rem' }}>
-              프로 관제 프로토타입 (#/pro)
-            </a>
           </section>
         </aside>
       </main>

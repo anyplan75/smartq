@@ -25,6 +25,7 @@ secrets/*
 data/cuesheet.json
 data/backups/
 data/uploads/
+data/secrets/
 data/media/*
 !data/media/.gitkeep
 *.log

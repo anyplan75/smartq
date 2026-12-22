@@ -19,7 +19,7 @@ struct FieldControlScreen: View {
             HStack(spacing: 0) {
                 cueColumn
                 panicRail
-                    .frame(width: 72)
+                    .frame(width: 84)
             }
             transport
         }
@@ -112,7 +112,7 @@ struct FieldControlScreen: View {
                 .rotationEffect(.degrees(0))
         }
         .padding(.vertical, 12)
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 8)
         .background(Color(red: 0.07, green: 0.05, blue: 0.06))
     }
 

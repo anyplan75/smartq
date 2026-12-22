@@ -69,7 +69,10 @@ export function MediaOutputPanel({ busy }: Props) {
       void smartq.openOutputWindow(selectedId);
       return;
     }
-    window.open('#/output', 'smartq-output', 'noopener,noreferrer');
+    const url = new URL(window.location.href);
+    url.hash = '/output';
+    const opened = window.open(url.toString(), 'smartq-output', 'noopener,noreferrer');
+    if (!opened) window.location.hash = '/output';
   };
 
   const validate = async () => {

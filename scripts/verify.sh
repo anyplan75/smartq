@@ -134,15 +134,18 @@ IMPORT="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/import/preview" -F "fil
 echo "$IMPORT" | grep -q '"ok":true'
 echo "$IMPORT" | grep -q 'local-table'
 
-# 이미지·깨진 표: AI 키 없이도 CSV 경로가 막히지 않는지 / 오안내 없는지
+# OpenAI 키 없음 상태로 맞춤(실행 중 서버 process.env 포함)
+curl -sf -X PUT "http://127.0.0.1:${PORT}/api/ai-key" -H 'Content-Type: application/json' -d '{"apiKey":""}' >/dev/null
 unset SMARTQ_AI_API_KEY || true
+
+# 이미지·깨진 표: CSV 오류에 AI 키 오안내가 섞이지 않는지
 PNG_TMP="$(mktemp /tmp/smartq-import-XXXX.png)"
 printf '\x89PNG\r\n\x1a\n' > "$PNG_TMP"
 IMG_CODE="$(curl -s -o /tmp/smartq-import-img.json -w '%{http_code}' -X POST "http://127.0.0.1:${PORT}/api/import/preview" -F "file=@${PNG_TMP};type=image/png;filename=shot.png")"
 rm -f "$PNG_TMP"
 test "$IMG_CODE" = "400"
-grep -q '이미지/PDF' /tmp/smartq-import-img.json
-grep -q 'CSV/XLSX' /tmp/smartq-import-img.json
+grep -Eq '사진·PDF|이미지/PDF' /tmp/smartq-import-img.json
+grep -Eq 'CSV·XLSX|CSV/XLSX' /tmp/smartq-import-img.json
 
 BAD_XLSX="$(mktemp /tmp/smartq-import-XXXX.xlsx)"
 echo 'not-xlsx' > "$BAD_XLSX"
@@ -150,8 +153,20 @@ BAD_CODE="$(curl -s -o /tmp/smartq-import-bad.json -w '%{http_code}' -X POST "ht
 rm -f "$BAD_XLSX"
 test "$BAD_CODE" = "400"
 grep -Eq '표에서 큐 행을 찾지 못했습니다|표 파일 파싱 실패' /tmp/smartq-import-bad.json
-! grep -q 'SMARTQ_AI_API_KEY' /tmp/smartq-import-bad.json
-grep -q 'AI 키는 필요 없습니다' /tmp/smartq-import-bad.json
+! grep -Eq 'SMARTQ_AI_API_KEY|AI 키' /tmp/smartq-import-bad.json
+
+# OpenAI 키 폼 API — 키 문자열은 응답에 없어야 함
+AI_GET="$(curl -sf "http://127.0.0.1:${PORT}/api/ai-key")"
+echo "$AI_GET" | grep -q '"provider":"openai"'
+echo "$AI_GET" | grep -q '"configured":false'
+! echo "$AI_GET" | grep -Eq 'sk-|apiKey":"'
+AI_PUT="$(curl -sf -X PUT "http://127.0.0.1:${PORT}/api/ai-key" -H 'Content-Type: application/json' -d '{"apiKey":"sk-verify-only"}')"
+echo "$AI_PUT" | grep -q '"configured":true'
+! echo "$AI_PUT" | grep -q 'sk-verify-only'
+test -f "$SMARTQ_DATA_DIR/secrets/openai-api-key"
+AI_CLEAR="$(curl -sf -X PUT "http://127.0.0.1:${PORT}/api/ai-key" -H 'Content-Type: application/json' -d '{"apiKey":""}')"
+echo "$AI_CLEAR" | grep -q '"configured":false'
+! test -f "$SMARTQ_DATA_DIR/secrets/openai-api-key"
 
 VAL="$(curl -sf -X POST "http://127.0.0.1:${PORT}/api/media/validate" -H 'Content-Type: application/json' -d '{"monitors":[{"displayId":1,"role":"output"},{"displayId":1,"role":"stage"}]}')"
 echo "$VAL" | grep -q '"issues"'
