@@ -3,6 +3,7 @@
  * - CSV는 AI 키 없이 성공
  * - 깨진 표 파일은 파싱 오류 (AI 키 안내로 위장하지 않음)
  * - 이미지/PDF는 키 없을 때 이미지용 안내만
+ * - OpenAI 키 로컬 파일 저장/삭제
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,6 +11,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { importWithAi } from '../server/ai-import.js';
+import {
+  aiSecretPath,
+  isAiApiKeyConfigured,
+  loadAiApiKey,
+  saveAiApiKey,
+} from '../server/ai-secrets.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'smartq-import-'));
@@ -19,6 +26,14 @@ async function main(): Promise<void> {
   delete process.env.SMARTQ_AI_API_KEY;
 
   try {
+    const secretDir = path.join(tmp, 'data-secret');
+    assert.equal(saveAiApiKey(secretDir, 'sk-test-local').configured, true);
+    assert.equal(isAiApiKeyConfigured(secretDir), true);
+    assert.ok(fs.existsSync(aiSecretPath(secretDir)));
+    assert.equal(process.env.SMARTQ_AI_API_KEY, 'sk-test-local');
+    assert.equal(saveAiApiKey(secretDir, '').configured, false);
+    assert.equal(loadAiApiKey(secretDir).configured, false);
+    delete process.env.SMARTQ_AI_API_KEY;
     const csv = path.join(root, 'scripts/fixtures/sample-cues.csv');
     const table = await importWithAi({
       filePath: csv,
@@ -39,8 +54,7 @@ async function main(): Promise<void> {
     assert.equal(bad.ok, false);
     assert.equal(bad.method, 'local-table');
     assert.match(bad.error || '', /표에서 큐 행을 찾지 못했습니다|표 파일 파싱 실패/);
-    assert.doesNotMatch(bad.error || '', /SMARTQ_AI_API_KEY/);
-    assert.match(bad.error || '', /AI 키는 필요 없습니다/);
+    assert.doesNotMatch(bad.error || '', /SMARTQ_AI_API_KEY|AI 키/);
 
     const png = path.join(tmp, 'shot.png');
     fs.writeFileSync(png, Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
@@ -51,8 +65,9 @@ async function main(): Promise<void> {
     });
     assert.equal(img.ok, false);
     assert.equal(img.method, 'ai');
-    assert.match(img.error || '', /이미지\/PDF/);
-    assert.match(img.error || '', /CSV\/XLSX/);
+    assert.match(img.error || '', /사진·PDF|이미지\/PDF/);
+    assert.match(img.error || '', /CSV·XLSX|CSV\/XLSX/);
+    assert.match(img.error || '', /OpenAI 키|SMARTQ_AI_API_KEY/);
 
     const weird = await importWithAi({
       filePath: png,

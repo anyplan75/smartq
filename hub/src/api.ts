@@ -268,3 +268,27 @@ export async function fetchStageQr(base?: string): Promise<{
   const q = base ? `?base=${encodeURIComponent(base)}` : '';
   return parse(await fetch(`/api/stage-qr${q}`, { headers: headers() }));
 }
+
+export async function fetchAiKeyStatus(): Promise<{
+  ok: boolean;
+  configured: boolean;
+  provider: string;
+  hint?: string;
+}> {
+  return parse(await fetch('/api/ai-key', { headers: headers() }));
+}
+
+/** OpenAI 키 저장·삭제. 서버는 키 문자열을 응답하지 않음. */
+export async function putAiKey(apiKey: string): Promise<{
+  ok: boolean;
+  configured: boolean;
+  message?: string;
+}> {
+  return parse(
+    await fetch('/api/ai-key', {
+      method: 'PUT',
+      headers: headers(),
+      body: JSON.stringify({ apiKey }),
+    }),
+  );
+}

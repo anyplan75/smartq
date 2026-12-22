@@ -12,13 +12,17 @@ const TABLE_ACCEPT =
   '.csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const AI_ACCEPT = '.jpg,.jpeg,.png,.webp,.pdf,image/*,application/pdf';
 
-/** AI 키 미설정·이미지 선택 안내 — 치명 오류가 아니라 안내로 취급 */
+/** 사진·PDF + 키 미설정 안내 — 빨간 치명 오류/토스트로 올리지 않음 */
 function isAiKeyGuidance(msg: string): boolean {
   return (
     msg.includes('SMARTQ_AI_API_KEY') ||
+    (msg.includes('사진·PDF') && msg.includes('.env')) ||
     (msg.includes('이미지/PDF') && msg.includes('AI'))
   );
 }
+
+const AI_KEY_NOTICE =
+  '사진·PDF만 OpenAI 키가 필요합니다. 아래 「OpenAI 키」칸에 붙여넣거나, CSV·XLSX는 「CSV·XLSX 선택」으로 키 없이 가져오세요.';
 
 export function AiImportPanel({ busy, onApplied, onError }: Props) {
   const [preview, setPreview] = useState<CueSheet | null>(null);
@@ -27,7 +31,7 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
   const [localError, setLocalError] = useState<string | null>(null);
   const [aiNotice, setAiNotice] = useState<string | null>(null);
 
-  const onFile = async (file: File | null) => {
+  const onFile = async (file: File | null, source: 'table' | 'ai') => {
     if (!file) return;
     setWorking(true);
     setLocalError(null);
@@ -36,15 +40,13 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
       const result = await postImportPreview(file);
       if (!result.ok) {
         const msg = result.error || '가져오기 실패';
-        if (isAiKeyGuidance(msg)) {
-          setAiNotice(
-            '사진·PDF는 AI 키가 필요합니다. CSV·XLSX를 고르면 키 없이 가져올 수 있습니다.',
-          );
+        if (isAiKeyGuidance(msg) || (source === 'ai' && /AI|SMARTQ_AI|\.env/.test(msg))) {
+          setAiNotice(AI_KEY_NOTICE);
           setPreview(null);
           return;
         }
+        // 표 오류는 빨간 토스트로 키를 요구하는 인상을 주지 않음
         setLocalError(msg);
-        onError(msg);
         setPreview(null);
         return;
       }
@@ -52,8 +54,12 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
       setMethod(result.method);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setLocalError(msg);
-      onError(msg);
+      if (isAiKeyGuidance(msg)) {
+        setAiNotice(AI_KEY_NOTICE);
+      } else {
+        setLocalError(msg);
+        onError(msg);
+      }
     } finally {
       setWorking(false);
     }
@@ -89,10 +95,11 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
   const disabled = busy || working;
 
   return (
-    <section className="panel-box">
+    <section className="panel-box import-panel">
       <h3>큐시트 가져오기</h3>
       <p className="hint">
-        <strong>CSV·XLSX</strong>는 키·인터넷 없이 바로 불러옵니다.
+        <strong>CSV·XLSX</strong>는 키·인터넷·설정 없이 「CSV·XLSX 선택」만으로
+        불러옵니다.
       </p>
       <div className="upload-row">
         <label className={`file-btn${disabled ? ' disabled' : ''}`}>
@@ -102,7 +109,7 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
             accept={TABLE_ACCEPT}
             disabled={disabled}
             onChange={(e) => {
-              void onFile(e.target.files?.[0] ?? null);
+              void onFile(e.target.files?.[0] ?? null, 'table');
               e.target.value = '';
             }}
           />
@@ -114,7 +121,7 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
             accept={AI_ACCEPT}
             disabled={disabled}
             onChange={(e) => {
-              void onFile(e.target.files?.[0] ?? null);
+              void onFile(e.target.files?.[0] ?? null, 'ai');
               e.target.value = '';
             }}
           />
@@ -122,15 +129,16 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
       </div>
 
       <details className="import-ai-fold">
-        <summary>사진·PDF(AI) 안내</summary>
+        <summary>사진·PDF(AI)를 쓸 때만</summary>
         <p className="hint compact-hint">
-          사진·PDF만 <code>.env</code>의 <code>SMARTQ_AI_API_KEY</code>와 인터넷이
-          필요합니다. 표 파일만 쓸 때는 펼칠 필요 없습니다.
+          바로 아래 <strong>OpenAI 키</strong> 칸에 붙여 저장하세요 (로컬만
+          보관). 개발용으로는 프로젝트 <code>.env</code>의{' '}
+          <code>SMARTQ_AI_API_KEY</code>도 됩니다. CSV만 쓰면 키를 넣지 마세요.
         </p>
       </details>
 
       {aiNotice && (
-        <div className="import-notice">
+        <div className="import-notice" role="status">
           <p>{aiNotice}</p>
           <button
             type="button"
@@ -141,7 +149,7 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
           </button>
         </div>
       )}
-      {localError && <p className="form-error">{localError}</p>}
+      {localError && <p className="form-error import-local-error">{localError}</p>}
       {method && (
         <p className="hint">
           방식:{' '}
@@ -157,10 +165,10 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
           <table>
             <thead>
               <tr>
-                <th>#</th>
+                <th className="col-order">#</th>
                 <th>메모</th>
-                <th>파트</th>
-                <th>초</th>
+                <th className="col-part">파트</th>
+                <th className="col-sec">초</th>
               </tr>
             </thead>
             <tbody>
@@ -168,14 +176,14 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
                 .filter((c) => !c.parentId)
                 .map((c) => (
                   <tr key={c.id}>
-                    <td>{c.order}</td>
+                    <td className="col-order">{c.order}</td>
                     <td>
                       <input
                         value={c.memo}
                         onChange={(e) => updateCue(c.id, { memo: e.target.value })}
                       />
                     </td>
-                    <td>
+                    <td className="col-part">
                       <select
                         value={c.part}
                         onChange={(e) =>
@@ -192,7 +200,7 @@ export function AiImportPanel({ busy, onApplied, onError }: Props) {
                         <option value="SUBTITLE">자막</option>
                       </select>
                     </td>
-                    <td>
+                    <td className="col-sec">
                       <input
                         type="number"
                         min={1}

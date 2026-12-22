@@ -878,7 +878,7 @@ button.ghost {
 
 .ipad-body {
   display: grid;
-  grid-template-columns: 1fr 88px;
+  grid-template-columns: 1fr 96px;
   min-height: 0;
 }
 
@@ -963,16 +963,27 @@ button.ghost {
   gap: 0.45rem;
   border-left: 1px solid var(--border);
   background: #120e10;
-  padding: 0.5rem 0.35rem;
+  padding: 0.5rem 0.4rem;
+  min-width: 0;
 }
 
-.panic-rail-btn {
+/* 세로 기둥: 기본 button 좌우 padding·가로 min-width가 글자를 찌그러뜨리지 않게 덮어씀 */
+.panic-btn.panic-rail-btn {
   writing-mode: vertical-rl;
-  text-orientation: mixed;
-  min-width: 64px;
-  min-height: 220px;
-  font-size: 1.1rem;
+  text-orientation: upright;
+  white-space: nowrap;
+  width: 3.5rem;
+  min-width: 3.5rem;
+  max-width: 3.5rem;
+  min-height: 14rem;
+  height: min(72%, 22rem);
+  padding: 1.1rem 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  line-height: 1;
   border-radius: 12px;
+  flex: 0 0 auto;
 }
 
 .clear-panic {

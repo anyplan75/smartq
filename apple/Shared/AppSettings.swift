@@ -7,6 +7,7 @@ enum AppSettings {
     private static let roleKey = "smartq.role"
     private static let tokenKey = "smartq.hubToken"
     private static let nameKey = "smartq.clientName"
+    private static let openAiKeyKey = "smartq.openAiApiKey"
 
     static var hubHost: String {
         get { UserDefaults.standard.string(forKey: hostKey) ?? "127.0.0.1" }
@@ -37,5 +38,11 @@ enum AppSettings {
     static var clientName: String {
         get { UserDefaults.standard.string(forKey: nameKey) ?? "" }
         set { UserDefaults.standard.set(newValue, forKey: nameKey) }
+    }
+
+    /// OpenAI 키 (코드에 넣지 않음 · UserDefaults 로컬). 맥 내장 허브 기동 시 환경변수로 전달.
+    static var openAiApiKey: String {
+        get { UserDefaults.standard.string(forKey: openAiKeyKey) ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: openAiKeyKey) }
     }
 }

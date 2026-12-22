@@ -23,6 +23,7 @@ import { ClientRegistry } from './clients.js';
 import { CueSheetStore } from './cuesheet-store.js';
 import { HubEngine } from './hub-engine.js';
 import { createApiRouter } from './routes.js';
+import { loadAiApiKey } from './ai-secrets.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -72,6 +73,10 @@ export async function startHubServer(): Promise<HubServerHandle> {
   const engine = new HubEngine(clients, store, PORT);
   const mediaDir = process.env.SMARTQ_MEDIA_DIR || path.join(DATA_DIR, 'media');
   fs.mkdirSync(mediaDir, { recursive: true });
+  const aiKey = loadAiApiKey(DATA_DIR);
+  if (aiKey.configured) {
+    console.log(`[SmartQ] OpenAI 키 로드됨 (출처: ${aiKey.source})`);
+  }
 
   app.get('/health', (_req, res) => {
     res.json({ ok: true, service: 'smartq-hub', port: PORT });

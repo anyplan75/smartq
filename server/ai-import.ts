@@ -153,7 +153,7 @@ export async function importWithAi(opts: {
       if (cues.length === 0) {
         return fail(
           'local-table',
-          '표에서 큐 행을 찾지 못했습니다. CSV/XLSX 헤더(memo·part·durationSec 또는 한글 열)와 내용을 확인하세요. AI 키는 필요 없습니다.',
+          '표에서 큐 행을 찾지 못했습니다. CSV/XLSX 헤더(memo·part·durationSec 또는 한글 열 이름·순서·소요)와 내용을 확인하세요.',
           warnings,
         );
       }
@@ -167,7 +167,7 @@ export async function importWithAi(opts: {
     } catch (err) {
       return fail(
         'local-table',
-        `표 파일 파싱 실패: ${err instanceof Error ? err.message : String(err)}. CSV/XLSX 형식을 확인하세요. AI 키는 필요 없습니다.`,
+        `표 파일 파싱 실패: ${err instanceof Error ? err.message : String(err)}. CSV/XLSX 형식을 확인하세요.`,
         warnings,
       );
     }
@@ -177,7 +177,7 @@ export async function importWithAi(opts: {
   if (!aiFile) {
     return fail(
       'local-table',
-      `지원하지 않는 파일입니다 (${opts.originalName || ext || opts.mime || '이름 없음'}). CSV·XLSX는 키 없이 가져올 수 있고, JPG·PNG·PDF만 AI 키가 필요합니다.`,
+      `지원하지 않는 파일입니다 (${opts.originalName || ext || opts.mime || '이름 없음'}). 「CSV·XLSX 선택」으로 표를 고르세요. 사진·PDF는 「사진·PDF (AI)」 버튼으로만 가져옵니다.`,
       warnings,
     );
   }
@@ -192,7 +192,7 @@ export async function importWithAi(opts: {
   if (!apiKey) {
     return fail(
       'ai',
-      '선택한 파일은 이미지/PDF입니다. AI 추출에는 SMARTQ_AI_API_KEY(.env)와 인터넷이 필요합니다. 표 파일(CSV/XLSX)을 고르면 키 없이 오프라인으로 가져올 수 있습니다.',
+      '사진·PDF 추출에는 OpenAI 키와 인터넷이 필요합니다. 관제 「OpenAI 키」칸에 넣거나 로컬 .env의 SMARTQ_AI_API_KEY를 쓰세요. CSV·XLSX는 「CSV·XLSX 선택」으로 키 없이 가져오세요.',
       warnings,
     );
   }
