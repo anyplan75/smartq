@@ -4,6 +4,7 @@ import { OutputDisplayPage } from './pages/OutputDisplayPage';
 import { ProPrototypePage } from './pages/ProPrototypePage';
 import { SimulatorPage } from './pages/SimulatorPage';
 import { StageDisplayPage } from './pages/StageDisplayPage';
+import { LoginGate } from './LoginGate';
 
 type Route = 'controller' | 'stage' | 'output' | 'sim' | 'pro';
 
@@ -27,7 +28,7 @@ export function App() {
 
   if (route === 'stage') return <StageDisplayPage />;
   if (route === 'output') return <OutputDisplayPage />;
-  if (route === 'sim') return <SimulatorPage />;
-  if (route === 'pro') return <ProPrototypePage />;
-  return <ControllerPage />;
+  if (route === 'sim') return <LoginGate><SimulatorPage /></LoginGate>;
+  if (route === 'pro') return <LoginGate><ProPrototypePage /></LoginGate>;
+  return <LoginGate><ControllerPage /></LoginGate>;
 }

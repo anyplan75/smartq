@@ -24,6 +24,7 @@ import { CueSheetStore } from './cuesheet-store.js';
 import { HubEngine } from './hub-engine.js';
 import { createApiRouter } from './routes.js';
 import { loadAiApiKey } from './ai-secrets.js';
+import { loginOrRegister } from './app-login.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -60,6 +61,7 @@ export async function startHubServer(): Promise<HubServerHandle> {
   app.use(express.json({ limit: '2mb' }));
 
   app.use('/api', (req, res, next) => {
+    if (req.path === '/login') return next();
     if (!HUB_TOKEN) return next();
     const header = req.header('x-smartq-token') || '';
     const query = typeof req.query.token === 'string' ? req.query.token : '';
@@ -80,6 +82,23 @@ export async function startHubServer(): Promise<HubServerHandle> {
 
   app.get('/health', (_req, res) => {
     res.json({ ok: true, service: 'smartq-hub', port: PORT });
+  });
+
+  /** 이름·전화번호·비밀번호. 허브 토큰보다 먼저 연다. */
+  app.post('/api/login', (req, res) => {
+    const result = loginOrRegister(DATA_DIR, req.body || {});
+    if (!result.ok) {
+      res.status(result.status).json({ ok: false, message: result.message });
+      return;
+    }
+    res.json({
+      ok: true,
+      token: result.token,
+      exp: result.exp,
+      name: result.name,
+      phone: result.phone,
+      created: result.created,
+    });
   });
 
   app.use('/media', express.static(mediaDir));

@@ -4,7 +4,7 @@ import SwiftUI
 struct SmartQApp: App {
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            LoginGateView()
                 .preferredColorScheme(.dark)
         }
     }
