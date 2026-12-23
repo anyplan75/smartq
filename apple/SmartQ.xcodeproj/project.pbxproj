@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		01ABBEEDE41E1CD03A6EFF40 /* UnifiedHubScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B7491A7B4581CB5F423371F /* UnifiedHubScreen.swift */; };
 		042B13F81BF3E55F98B6A288 /* HubControllerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625C2A6CA626DBF6ACDE88D8 /* HubControllerModel.swift */; };
+		249D8528EA7160F152F92342 /* LoginGateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6F50F82CE8D3F0CD06485B /* LoginGateView.swift */; };
 		30E2D9EBCCEBDCCD40346044 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */; };
 		43F10CB8001BAA5414B56E84 /* ShowClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9657B21D55089E0CC0FDD5C5 /* ShowClient.swift */; };
 		4BB6C4C8B70EF61C76CF8B54 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 9F818567B9C876B71DA4E264 /* PrivacyInfo.xcprivacy */; };
@@ -59,6 +60,7 @@
 		CE7636EAF002E8E78EA5AF34 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		D45CD14383EF0B6BABCAD6DA /* FieldControlScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldControlScreen.swift; sourceTree = "<group>"; };
 		D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartClientScreen.swift; sourceTree = "<group>"; };
+		DE6F50F82CE8D3F0CD06485B /* LoginGateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginGateView.swift; sourceTree = "<group>"; };
 		F5B588DD6928B89B46592DB0 /* SmartQMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SmartQMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F940675A0630E772257043D4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -119,6 +121,7 @@
 			children = (
 				1B331E4234DAA693FBE6B21D /* Assets.xcassets */,
 				D45CD14383EF0B6BABCAD6DA /* FieldControlScreen.swift */,
+				DE6F50F82CE8D3F0CD06485B /* LoginGateView.swift */,
 				D4C0AA3FF478A190709E8172 /* PartClientScreen.swift */,
 				CD3FF4F1ED550E1CDE841F21 /* PrivacyInfo.xcprivacy */,
 				7232524C6B06FF33D9C56100 /* RootTabView.swift */,
@@ -275,6 +278,7 @@
 				042B13F81BF3E55F98B6A288 /* HubControllerModel.swift in Sources */,
 				BA52A88E3C1E3585D2619440 /* HubHTTP.swift in Sources */,
 				C49FD8EC2BC8CEDCAA36A436 /* HubModels.swift in Sources */,
+				249D8528EA7160F152F92342 /* LoginGateView.swift in Sources */,
 				7E7F03CA35ECA75B99C92284 /* PanicHoldButton.swift in Sources */,
 				7AA8DC1E36B1BEE5B55E39AE /* PartClientScreen.swift in Sources */,
 				78607A5BBB9B32BF0508FCB3 /* RootTabView.swift in Sources */,
