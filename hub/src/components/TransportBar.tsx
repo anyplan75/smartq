@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { HubStatus } from '../../../shared/types';
+import { SuggestionCard } from './SuggestionCard';
 
 interface Props {
   status: HubStatus;
   busy: boolean;
+  /** 허브와 끊기면 화면의 상태가 옛것이라 제안을 숨깁니다 */
+  showSuggestion: boolean;
+  onDismissSuggestion: (id: string) => void;
   goLocked: boolean;
   lockRemainMs: number;
   onGo: () => void;
@@ -16,6 +20,8 @@ interface Props {
 export function TransportBar({
   status,
   busy,
+  showSuggestion,
+  onDismissSuggestion,
   goLocked,
   lockRemainMs,
   onGo,
@@ -67,6 +73,7 @@ export function TransportBar({
 
   return (
     <footer className="transport-bar">
+      {showSuggestion && <SuggestionCard status={status} onDismiss={onDismissSuggestion} />}
       <div className="transport-left">
         <button
           type="button"

@@ -24,6 +24,8 @@ import { CueSheetStore } from './cuesheet-store.js';
 import { HubEngine } from './hub-engine.js';
 import { createApiRouter } from './routes.js';
 import { loadAiApiKey } from './ai-secrets.js';
+import { SuggestionBoard, readSuggestionTtlSec } from './suggestions.js';
+import { WatcherLink } from './watcher-link.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -70,7 +72,14 @@ export async function startHubServer(): Promise<HubServerHandle> {
   const backup = new CueSheetBackup(DATA_DIR);
   const store = new CueSheetStore(backup);
   const clients = new ClientRegistry();
-  const engine = new HubEngine(clients, store, PORT);
+  const watcher = new WatcherLink(DATA_DIR, process.env.SMARTQ_WATCHER_URL);
+  const engine = new HubEngine(
+    clients,
+    store,
+    PORT,
+    new SuggestionBoard(readSuggestionTtlSec(process.env.SMARTQ_SUGGESTION_TTL_SEC)),
+    (cueNumber) => watcher.pushCue(cueNumber),
+  );
   const mediaDir = process.env.SMARTQ_MEDIA_DIR || path.join(DATA_DIR, 'media');
   fs.mkdirSync(mediaDir, { recursive: true });
   const aiKey = loadAiApiKey(DATA_DIR);
@@ -104,7 +113,7 @@ export async function startHubServer(): Promise<HubServerHandle> {
 
   app.use(
     '/api',
-    createApiRouter(engine, store, {
+    createApiRouter(engine, store, watcher, {
       dataDir: DATA_DIR,
       mediaDir,
       publicBaseUrl: process.env.SMARTQ_PUBLIC_BASE_URL,
@@ -156,6 +165,7 @@ export async function startHubServer(): Promise<HubServerHandle> {
     close: () =>
       new Promise<void>((resolve) => {
         engine.stop();
+        watcher.stop();
         wss.close();
         server.close(() => resolve());
       }),
