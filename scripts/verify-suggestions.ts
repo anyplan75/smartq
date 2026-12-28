@@ -9,6 +9,10 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { CueSheetBackup } from '../server/backup.js';
+import { ClientRegistry } from '../server/clients.js';
+import { CueSheetStore } from '../server/cuesheet-store.js';
+import { HubEngine } from '../server/hub-engine.js';
 import {
   SuggestionBoard,
   parseSuggestionInput,
@@ -69,6 +73,50 @@ function checkBoard(): void {
   assert.equal(normalizeWatcherUrl('http://10.0.0.2:8090/context?x=1'), 'http://10.0.0.2:8090');
   assert.equal(normalizeWatcherUrl('  '), '');
   assert.throws(() => normalizeWatcherUrl('file:///etc/hosts'));
+}
+
+/** 카드에 적힌 큐와 GO로 실제 나가는 큐가 늘 같은지 여러 상황에서 봅니다. */
+function checkCardMatchesGo(): void {
+  const cases: Array<[string, string, (e: HubEngine, s: CueSheetStore) => void]> = [
+    ['처음 상태', 'cue_001', () => undefined],
+    ['GO 한 번 뒤', 'cue_002', (e) => e.go()],
+    ['큐 3 선택', 'cue_003', (e) => e.goto('cue_003')],
+    ['큐 3 점프', 'cue_003', (e) => e.jumpTo('cue_003')],
+    ['현재 큐를 SKIP', 'cue_002', (e) => e.skip('cue_001')],
+    ['다음 큐를 SKIP하고 GO', 'cue_003', (e) => { e.skip('cue_002'); e.go(); }],
+    ['SKIP된 큐를 선택', 'cue_003', (e) => { e.skip('cue_002'); e.goto('cue_002'); }],
+    ['현재 큐를 수정 화면에서 SKIP', 'cue_002', (e, s) => e.updateCue({ ...s.get().cues[0], skipped: true })],
+    ['현재 큐가 SKIP인 큐시트 가져오기', 'cue_002', (e, s) => {
+      const sheet = s.get();
+      sheet.cues[0].skipped = true;
+      e.applyImportedSheet(sheet);
+    }],
+    ['커서 없는 큐시트 가져오기', 'cue_001', (e, s) => e.applyImportedSheet({ ...s.get(), currentCueId: null })],
+    ['자동진행 ON, 자동진행 큐 차례', 'cue_002', (e) => { e.setAutoFollowPaused(false); e.go(); }],
+    ['자동진행 ON, 자동진행 큐를 GO한 뒤', 'cue_003', (e) => { e.setAutoFollowPaused(false); e.go(); e.go(); }],
+    ['자동진행 일시정지, 자동진행 큐를 GO한 뒤', 'cue_003', (e) => { e.setAutoFollowPaused(true); e.go(); e.go(); }],
+    ['UNDO 뒤', 'cue_002', (e) => { e.go(); e.go(); e.undo(); }],
+    ['이전 큐로', 'cue_002', (e) => { e.go(); e.go(); e.prev(); }],
+  ];
+  const realNow = Date.now;
+  for (const [name, expected, prepare] of cases) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'smartq-card-'));
+    try {
+      const store = new CueSheetStore(new CueSheetBackup(dir));
+      const engine = new HubEngine(new ClientRegistry(), store, 0);
+      prepare(engine, store);
+      // GO 직후 제안을 받지 않는 시간을 건너뜁니다.
+      Date.now = () => realNow() + 60_000;
+      const result = engine.suggest({ eventId: name, code: 'SONG_END_SILENCE', message: '' });
+      assert.equal(result.accepted, true, name);
+      assert.equal(engine.status().suggestion?.cueId, expected, `${name}: 카드`);
+      assert.equal(engine.go().cue?.id, expected, `${name}: GO`);
+    } finally {
+      Date.now = realNow;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  console.log(`verify-suggestions: 카드와 GO 큐 일치 ${cases.length}/${cases.length}`);
 }
 
 async function checkHub(): Promise<void> {
@@ -210,6 +258,7 @@ async function checkHub(): Promise<void> {
 }
 
 checkBoard();
+checkCardMatchesGo();
 checkHub()
   .then(() => {
     console.log('verify-suggestions: OK');

@@ -25,7 +25,7 @@ export function SuggestionCard({ status, onDismiss }: Props) {
         <strong className="suggestion-cue">
           <span className="mono">#{cue?.order ?? '-'}</span> {cue?.memo ?? ''}
         </strong>
-        <span className="suggestion-help">진행하려면 아래 GO를 누르세요</span>
+        <span className="suggestion-help">아래 GO를 누르면 이 큐가 나갑니다</span>
       </div>
       <button type="button" onClick={() => onDismiss(suggestion.id)}>
         무시

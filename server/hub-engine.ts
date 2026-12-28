@@ -116,14 +116,14 @@ export class HubEngine {
       })),
       connectionLamps: this.computeLamps(),
       stageBanner: this.stageBanner ? { ...this.stageBanner } : null,
-      suggestion: this.suggestions.visible(this.suggestionTarget(sheet)),
+      suggestion: this.suggestions.visible(this.suggestionTarget()),
       warnings: [...this.warnings].slice(-50),
     };
   }
 
   /** 제안을 받아 화면에 띄웁니다. 큐와 커서는 건드리지 않습니다. */
   suggest(input: SuggestionInput): SuggestionResult {
-    return this.suggestions.offer(input, this.suggestionTarget(this.store.get()));
+    return this.suggestions.offer(input, this.suggestionTarget());
   }
 
   dismissSuggestion(id: string): HubStatus {
@@ -477,10 +477,10 @@ export class HubEngine {
   }
 
   /** 제안이 가리킬 큐 = 다음 GO 대상. 마지막 큐까지 나갔으면 커서가 그 자리에 머물므로 없음으로 봅니다. */
-  private suggestionTarget(sheet: CueSheet): string | null {
-    const finished =
-      this.currentCueStartedAt !== null && this.firedCueId === sheet.currentCueId;
-    return finished ? null : sheet.currentCueId;
+  private suggestionTarget(): string | null {
+    const target = this.store.playableCurrentId();
+    const finished = this.currentCueStartedAt !== null && this.firedCueId === target;
+    return finished ? null : target;
   }
 
   private assertEditable(action: string): void {

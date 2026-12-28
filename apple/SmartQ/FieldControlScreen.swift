@@ -115,7 +115,7 @@ struct FieldControlScreen: View {
                     Text("#\(cue?.order ?? 0) \(cue?.memo ?? "")")
                         .font(.headline)
                         .lineLimit(1)
-                    Text("진행하려면 아래 GO를 누르세요")
+                    Text("아래 GO를 누르면 이 큐가 나갑니다")
                         .font(.caption)
                         .foregroundStyle(SQTheme.muted)
                 }
