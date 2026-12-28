@@ -33,8 +33,11 @@ SDK 원본은 `../sdk/ShowClient.swift`를 프로젝트에 포함합니다.
 
 ```bash
 # 저장소 루트에서
-./scripts/ios-testflight-upload.sh
-./scripts/mac-testflight-upload.sh
+# 암호는 실행하는 줄에만 붙이고 export 하지 않습니다.
+SIGNING_KEYCHAIN_PASS="$(tr -d '\n' < ~/.appstoreconnect/signing/.keychain-pass)" ./scripts/ios-testflight-upload.sh
+SIGNING_KEYCHAIN_PASS="$(tr -d '\n' < ~/.appstoreconnect/signing/.keychain-pass)" ./scripts/mac-testflight-upload.sh
 ```
+
+스크립트는 암호를 키체인을 여는 데만 쓰고, 끝나면(실패해도) 키체인을 다시 잠급니다. 시험: `npm run test:upload-secret`
 
 ASC API 키는 `~/.appstoreconnect/private_keys/` (커밋 금지).
