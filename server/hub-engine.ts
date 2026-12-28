@@ -251,7 +251,6 @@ export class HubEngine {
     this.firedCueId = cue.id;
 
     // GO 후 커서는 다음 실행 가능 큐로 이동 (쇼 콘솔 관례)
-    // autoFollowPaused 이면 자동 연쇄만 막고, 수동 GO의 커서 전진은 유지
     const next = this.store.nextPlayableId(cue.id, 1);
     this.store.setCurrent(next ?? cue.id);
 

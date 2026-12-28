@@ -82,11 +82,6 @@ public final class HubHTTP: @unchecked Sendable {
         return raw as? [String: Any] ?? [:]
     }
 
-    public func setAutoFollowPaused(_ paused: Bool) async throws -> [String: Any] {
-        let raw = try await postJSON(path: "api/auto-follow", body: ["paused": paused])
-        return raw as? [String: Any] ?? [:]
-    }
-
     public func gotoCue(_ id: String) async throws -> [String: Any] {
         let raw = try await postJSON(path: "api/goto/\(id)")
         return raw as? [String: Any] ?? [:]

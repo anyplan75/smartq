@@ -725,15 +725,9 @@ button.ghost {
   color: #6b8f7c;
 }
 
-.undo-btn,
-.auto-btn {
+.undo-btn {
   min-height: 48px;
   font-weight: 600;
-}
-
-.auto-btn.paused {
-  border-color: var(--amber);
-  color: var(--amber);
 }
 
 .panic-zone {

@@ -170,10 +170,6 @@ struct FieldControlScreen: View {
             .background(model.canGo ? SQTheme.green : Color.gray.opacity(0.4))
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .disabled(!model.canGo)
-            Button(model.snapshot.autoFollowPaused ? "일시정지" : "자동") {
-                Task { await model.togglePause() }
-            }
-            .buttonStyle(ChipStyle())
         }
         .padding(12)
         .background(SQTheme.panel)

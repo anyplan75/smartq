@@ -76,7 +76,7 @@ struct ControllerScreen: View {
                         Circle()
                             .fill(lampColor(model.snapshot.lamps[p] ?? "gray"))
                             .frame(width: 8, height: 8)
-                        Text(HubCue(id: "", order: 0, durationSec: 0, part: p, memo: "", skipped: false, autoFollow: false, scheduledAt: nil, parentId: nil).partLabel)
+                        Text(HubCue(id: "", order: 0, durationSec: 0, part: p, memo: "", skipped: false, scheduledAt: nil, parentId: nil).partLabel)
                             .font(.caption2)
                             .foregroundStyle(SQTheme.muted)
                     }
@@ -110,7 +110,7 @@ struct ControllerScreen: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(parts, id: \.self) { p in
-                        Button(p == "ALL" ? "전체" : HubCue(id: "", order: 0, durationSec: 0, part: p, memo: "", skipped: false, autoFollow: false, scheduledAt: nil, parentId: nil).partLabel) {
+                        Button(p == "ALL" ? "전체" : HubCue(id: "", order: 0, durationSec: 0, part: p, memo: "", skipped: false, scheduledAt: nil, parentId: nil).partLabel) {
                             model.filterPart = p
                         }
                         .buttonStyle(TabChipStyle(active: model.filterPart == p))
@@ -126,7 +126,7 @@ struct ControllerScreen: View {
                         .frame(width: 44, alignment: .leading)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(cue.memo).fontWeight(.semibold)
-                        Text("\(cue.partLabel) · \(SQFormat.mmss(cue.durationSec))\(cue.autoFollow ? " · 자동" : "")")
+                        Text("\(cue.partLabel) · \(SQFormat.mmss(cue.durationSec))")
                             .font(.caption)
                             .foregroundStyle(SQTheme.muted)
                     }
@@ -247,10 +247,6 @@ struct ControllerScreen: View {
             Button("UNDO") { Task { await model.undo() } }
                 .buttonStyle(ChipStyle())
                 .disabled(!model.snapshot.canUndo)
-            Button(model.snapshot.autoFollowPaused ? "일시정지됨 · 수동" : "자동진행 ON") {
-                Task { await model.togglePause() }
-            }
-            .buttonStyle(ChipStyle())
 
             Spacer()
 

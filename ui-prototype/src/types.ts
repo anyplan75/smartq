@@ -49,7 +49,6 @@ export interface ProtoState {
   /** 현재 큐 시작 시각 (ms). GO 시 갱신 */
   currentCueStartedAt: number | null;
   scheduleOffsetMin: number;
-  autoFollowPaused: boolean;
   goLockSec: number;
   goLockedUntil: number;
   canUndo: boolean;

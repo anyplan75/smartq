@@ -3,7 +3,6 @@ import type { Cue, ShowMode } from '../../../shared/types';
 import {
   deleteCue,
   postAddCue,
-  postAutoFollow,
   postDismissSuggestion,
   postGo,
   postGoLockSec,
@@ -216,9 +215,6 @@ export function ControllerPage() {
         lockRemainMs={lockRemainMs}
         onGo={handleGo}
         onUndo={() => void run(() => postUndo())}
-        onToggleAuto={() =>
-          void run(() => postAutoFollow(!status.settings.autoFollowPaused))
-        }
         onPanic={() => void run(() => postPanic('controller'))}
         onGoLockSec={(sec) => void run(() => postGoLockSec(sec))}
       />

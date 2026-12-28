@@ -80,7 +80,8 @@ final class HubControllerModel: ObservableObject {
             snapshot = HubSnapshot.from(status: st)
             // 다른 기기에서 GO해도 이 화면이 함께 잠깁니다.
             if let remain = snapshot.goLockRemainSec {
-                goLockedUntil = Date().addingTimeInterval(remain)
+                // now는 0.2초마다 갱신되므로 '지금'을 넣으면 그 사이 GO가 잠겨 보입니다.
+                goLockedUntil = remain > 0 ? Date().addingTimeInterval(remain) : .distantPast
             }
             errorText = nil
             if !silent { append("상태 동기화") }
@@ -144,15 +145,6 @@ final class HubControllerModel: ObservableObject {
             await refresh(silent: true)
         } catch {
             append("PANIC 실패: \(error.localizedDescription)")
-        }
-    }
-
-    func togglePause() async {
-        do {
-            _ = try await http.setAutoFollowPaused(!snapshot.autoFollowPaused)
-            await refresh(silent: true)
-        } catch {
-            append("일시정지 실패: \(error.localizedDescription)")
         }
     }
 

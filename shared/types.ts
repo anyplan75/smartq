@@ -39,7 +39,7 @@ export interface Cue {
   kind: CueKind;
   /** GO 전 대기(초). 스탠바이 기준에도 사용 */
   preWaitSec: number;
-  /** 이 큐가 끝나면 다음 큐를 자동으로 이어서 실행할지 */
+  /** 이 큐가 끝나면 다음 큐를 이어서 실행할지. 아직 동작하지 않아 화면에서 숨겼고, 저장된 값만 그대로 둡니다. */
   autoFollow: boolean;
   /** 페이드 인/아웃 시간(초) */
   fadeSec: number;
@@ -131,7 +131,7 @@ export type DefaultSafeState = typeof DEFAULT_SAFE_STATE;
 export interface HubControllerSettings {
   /** GO 뒤 다음 GO를 받지 않는 시간(초). 0.5~3, 기본 1.5. 서버가 재며 모든 기기에 함께 적용됩니다. */
   goLockSec: number;
-  /** 자동진행(autoFollow) 일시정지 */
+  /** 자동진행(autoFollow) 일시정지. 아직 동작하지 않으며, 예전 앱(TestFlight b11 이하)이 읽어서 남겨 둡니다. */
   autoFollowPaused: boolean;
   /** 예정 시각 일괄 보정(초). UI의 ±분 버튼이 여기에 누적 */
   scheduleOffsetSec: number;

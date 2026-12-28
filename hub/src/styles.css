@@ -498,15 +498,9 @@ button.primary {
   align-items: center;
 }
 
-.undo-btn,
-.auto-btn {
+.undo-btn {
   min-height: 3rem;
   font-weight: 600;
-}
-
-.auto-btn.paused {
-  border-color: var(--warn);
-  color: var(--warn);
 }
 
 .lock-sec {
@@ -1008,12 +1002,6 @@ button.primary {
   background: var(--bg);
   padding: 0 0.6rem;
   color: var(--text);
-}
-
-.modal label.check {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
 }
 
 .modal-actions {

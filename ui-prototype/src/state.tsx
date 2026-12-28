@@ -25,12 +25,10 @@ import type {
 } from './types';
 
 type Action =
-  | { type: 'TICK'; now: number }
   | { type: 'GO' }
   | { type: 'UNDO' }
   | { type: 'PANIC' }
   | { type: 'CLEAR_PANIC' }
-  | { type: 'TOGGLE_PAUSE' }
   | { type: 'SET_MODE'; mode: ShowMode }
   | { type: 'OFFSET'; min: -5 | -1 | 1 | 5 }
   | { type: 'GOTO'; id: string }
@@ -110,7 +108,6 @@ function initialState(): ProtoState {
     currentCueId: first.id,
     currentCueStartedAt: Date.now(),
     scheduleOffsetMin: 0,
-    autoFollowPaused: false,
     goLockSec: 1.5,
     goLockedUntil: 0,
     canUndo: false,
@@ -143,29 +140,6 @@ function initialState(): ProtoState {
 
 function reducer(state: ProtoState, action: Action): ProtoState {
   switch (action.type) {
-    case 'TICK': {
-      if (state.panicActive) return state;
-      const cur = currentOf(state);
-      if (!cur || !state.currentCueStartedAt || state.autoFollowPaused) {
-        return state;
-      }
-      const elapsed = (action.now - state.currentCueStartedAt) / 1000;
-      if (elapsed < cur.durationSec) return state;
-      if (!cur.autoFollow) return state;
-      const nxt = nextPlayable(state.cues, cur.id);
-      if (!nxt) return state;
-      return {
-        ...state,
-        currentCueId: nxt.id,
-        currentCueStartedAt: action.now,
-        activeMeters: metersFor(nxt),
-        logs: pushLog(state.logs, {
-          at: action.now,
-          level: 'info',
-          message: `자동진행 → #${nxt.order} ${nxt.memo}`,
-        }),
-      };
-    }
     case 'GO': {
       if (state.panicActive) return state;
       if (Date.now() < state.goLockedUntil) return state;
@@ -235,8 +209,7 @@ function reducer(state: ProtoState, action: Action): ProtoState {
         ...state,
         panicActive: true,
         lastPanicAt: now,
-        autoFollowPaused: true,
-        // 카운트다운 고정: 시작 시각을 「지금 − 경과」로 유지하되 TICK이 진행하지 않음
+        // 카운트다운 고정: 시작 시각을 「지금 − 경과」로 유지
         activeMeters: state.activeMeters.map((m) => ({
           ...m,
           level: 0,
@@ -272,18 +245,6 @@ function reducer(state: ProtoState, action: Action): ProtoState {
         activeMeters: metersFor(cur),
       };
     }
-    case 'TOGGLE_PAUSE':
-      return {
-        ...state,
-        autoFollowPaused: !state.autoFollowPaused,
-        logs: pushLog(state.logs, {
-          at: Date.now(),
-          level: 'info',
-          message: state.autoFollowPaused
-            ? '자동진행 재개'
-            : '자동진행 일시정지',
-        }),
-      };
     case 'SET_MODE':
       return {
         ...state,
@@ -400,7 +361,6 @@ interface StoreApi {
   undo: () => void;
   panic: () => void;
   clearPanic: () => void;
-  togglePause: () => void;
   setMode: (m: ShowMode) => void;
   offset: (m: -5 | -1 | 1 | 5) => void;
   gotoCue: (id: string) => void;
@@ -423,7 +383,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     const id = setInterval(() => {
       const now = Date.now();
       setNowMs(now);
-      dispatch({ type: 'TICK', now });
     }, 100);
     return () => clearInterval(id);
   }, []);
@@ -458,7 +417,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
   const undo = useCallback(() => dispatch({ type: 'UNDO' }), []);
   const panic = useCallback(() => dispatch({ type: 'PANIC' }), []);
   const clearPanic = useCallback(() => dispatch({ type: 'CLEAR_PANIC' }), []);
-  const togglePause = useCallback(() => dispatch({ type: 'TOGGLE_PAUSE' }), []);
   const setMode = useCallback(
     (mode: ShowMode) => dispatch({ type: 'SET_MODE', mode }),
     [],
@@ -503,7 +461,6 @@ export function PrototypeProvider({ children }: { children: ReactNode }) {
     undo,
     panic,
     clearPanic,
-    togglePause,
     setMode,
     offset,
     gotoCue,

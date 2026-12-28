@@ -122,13 +122,6 @@ export function IPadFieldView() {
             ? `GO ${(p.lockRemainMs / 1000).toFixed(1)}s`
             : 'GO'}
         </button>
-        <button
-          type="button"
-          className={state.autoFollowPaused ? 'auto-btn paused' : 'auto-btn'}
-          onClick={() => p.togglePause()}
-        >
-          {state.autoFollowPaused ? '일시정지' : '자동'}
-        </button>
       </footer>
     </div>
   );
