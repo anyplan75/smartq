@@ -26,6 +26,7 @@ echo "==> 3) 프로토콜·가져오기 단위 검증"
 npm run test:protocol
 npx tsx scripts/verify-ai-import.ts
 (unset SMARTQ_AI_API_KEY; npm run test:suggestions)
+(unset SMARTQ_AI_API_KEY; npm run test:golock)
 
 echo "==> 4) 허브 서버 기동"
 # 잔여 프로세스 정리

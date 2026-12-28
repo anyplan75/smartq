@@ -37,11 +37,10 @@ export function OutputDisplayPage() {
     lastGo.current = status.lastGoAt;
 
     const tops = topCues(status);
-    const curIdx = tops.findIndex((c) => c.id === status.cueSheet.currentCueId);
-    const played = curIdx > 0 ? tops[curIdx - 1] : tops[0];
+    const played = status.cueSheet.cues.find((c) => c.id === status.firedCueId);
     if (!played) return;
     void playCue(played, videoRef.current, audioRef.current, setSubtitle, setFadeSec);
-    preloadCue(preloadRef.current, tops[curIdx] ?? null);
+    preloadCue(preloadRef.current, tops.find((c) => c.id === status.nextGoCueId) ?? null);
   }, [status?.lastGoAt, status?.cueSheet.currentCueId, status?.cueSheet.version]);
 
   useEffect(() => {

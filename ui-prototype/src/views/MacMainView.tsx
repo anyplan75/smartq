@@ -162,7 +162,6 @@ export function MacMainView() {
                     <strong>{c.memo}</strong>
                     <span className="cue-meta">
                       {PART_LABEL[c.part]} · {formatMMSS(c.durationSec)}
-                      {c.autoFollow ? ' · 자동' : ''}
                     </span>
                   </div>
                   <div className="cue-ops">
@@ -293,7 +292,7 @@ export function MacMainView() {
                             ? formatClock(
                                 new Date(p.current.scheduledAt).getTime(),
                               )
-                            : '수동'}
+                            : '없음'}
                         </dd>
                       </div>
                     </dl>
@@ -356,17 +355,6 @@ export function MacMainView() {
             onClick={() => p.undo()}
           >
             UNDO
-          </button>
-          <button
-            type="button"
-            className={
-              state.autoFollowPaused ? 'auto-btn paused' : 'auto-btn'
-            }
-            onClick={() => p.togglePause()}
-          >
-            {state.autoFollowPaused
-              ? '일시정지됨 · 수동'
-              : '자동진행 ON'}
           </button>
         </div>
 

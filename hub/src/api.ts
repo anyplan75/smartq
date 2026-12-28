@@ -107,16 +107,6 @@ export async function postOffset(minutes: -5 | -1 | 1 | 5): Promise<HubStatus> {
   );
 }
 
-export async function postAutoFollow(paused: boolean): Promise<HubStatus> {
-  return parse(
-    await fetch('/api/auto-follow', {
-      method: 'POST',
-      headers: headers(),
-      body: JSON.stringify({ paused }),
-    }),
-  );
-}
-
 export async function postGoLockSec(goLockSec: number): Promise<HubStatus> {
   return parse(
     await fetch('/api/settings', {

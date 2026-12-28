@@ -15,14 +15,22 @@ final class HubControllerModel: ObservableObject {
     @Published var busy = false
     @Published var filterPart: String = "ALL"
     @Published var errorText: String?
+    /// GO가 나가지 않았을 때 화면에 잠깐 띄우는 안내
+    @Published var goNotice: String?
 
     private let http = HubHTTP()
     private var pollTask: Task<Void, Never>?
     private var tick = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
     private var tickBag: AnyCancellable?
+    private var goNoticeUntil: Date = .distantPast
     @Published var now = Date()
 
     var goLocked: Bool { now < goLockedUntil }
+    var canGo: Bool { !goLocked && snapshot.nextGoCueId != nil }
+    var goTitle: String {
+        if goLocked { return String(format: "GO %.1fs", lockRemain) }
+        return snapshot.isFinished ? "끝" : "GO"
+    }
     var lockRemain: Double { max(0, goLockedUntil.timeIntervalSince(now)) }
 
     var filteredCues: [HubCue] {
@@ -33,7 +41,11 @@ final class HubControllerModel: ObservableObject {
 
     func start() {
         save()
-        tickBag = tick.sink { [weak self] d in self?.now = d }
+        tickBag = tick.sink { [weak self] d in
+            guard let self else { return }
+            now = d
+            if goNotice != nil, d >= goNoticeUntil { goNotice = nil }
+        }
         pollTask?.cancel()
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -66,6 +78,11 @@ final class HubControllerModel: ObservableObject {
             hubHealthy = try await http.health()
             let st = try await http.status()
             snapshot = HubSnapshot.from(status: st)
+            // 다른 기기에서 GO해도 이 화면이 함께 잠깁니다.
+            if let remain = snapshot.goLockRemainSec {
+                // now는 0.2초마다 갱신되므로 '지금'을 넣으면 그 사이 GO가 잠겨 보입니다.
+                goLockedUntil = remain > 0 ? Date().addingTimeInterval(remain) : .distantPast
+            }
             errorText = nil
             if !silent { append("상태 동기화") }
         } catch {
@@ -87,9 +104,13 @@ final class HubControllerModel: ObservableObject {
             let lock = (r["goLockSec"] as? NSNumber)?.doubleValue ?? snapshot.goLockSec
             goLockedUntil = Date().addingTimeInterval(lock)
             append("GO")
+            goNotice = nil
             await refresh(silent: true)
         } catch {
             append("GO 실패: \(error.localizedDescription)")
+            goNotice = error.localizedDescription
+            goNoticeUntil = Date().addingTimeInterval(3.5)
+            await refresh(silent: true)
         }
     }
 
@@ -124,15 +145,6 @@ final class HubControllerModel: ObservableObject {
             await refresh(silent: true)
         } catch {
             append("PANIC 실패: \(error.localizedDescription)")
-        }
-    }
-
-    func togglePause() async {
-        do {
-            _ = try await http.setAutoFollowPaused(!snapshot.autoFollowPaused)
-            await refresh(silent: true)
-        } catch {
-            append("일시정지 실패: \(error.localizedDescription)")
         }
     }
 

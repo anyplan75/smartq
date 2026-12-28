@@ -321,17 +321,17 @@ export class CueSheetStore {
     return this.touch();
   }
 
-  /** 지금 GO를 누르면 나갈 큐. 커서가 SKIP된 큐에 있으면 다음 큐입니다. 커서는 옮기지 않습니다. */
+  /** 커서가 가리키는 보낼 수 있는 큐. SKIP된 큐에 있으면 다음 큐이고, 뒤에 없으면 null(처음으로 돌아가지 않음)입니다. */
   playableCurrentId(): string | null {
     const cur = this.getCurrentCue();
     if (cur && !cur.skipped && !cur.parentId) return cur.id;
-    return this.nextPlayableId(this.sheet.currentCueId, 1) ?? this.nextPlayableId(null, 1);
+    return this.nextPlayableId(this.sheet.currentCueId, 1);
   }
 
   /** 현재가 skip이면 다음 playable로 보정 */
   ensurePlayableCurrent(): CueSheet {
     const playable = this.playableCurrentId();
-    if (playable === this.sheet.currentCueId) return this.get();
+    if (!playable || playable === this.sheet.currentCueId) return this.get();
     this.sheet.currentCueId = playable;
     return this.touch();
   }

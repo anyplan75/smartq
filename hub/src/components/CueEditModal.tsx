@@ -194,7 +194,7 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
           </div>
 
           <label>
-            예정 시각 (비우면 수동)
+            예정 시각 (미리 알림용 · 큐는 GO를 눌러야 나갑니다)
             <input
               value={draft.scheduledAt ?? ''}
               placeholder="2026-12-21T19:00:00+09:00"
@@ -205,17 +205,6 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
                 })
               }
             />
-          </label>
-
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={draft.autoFollow}
-              onChange={(e) =>
-                setDraft({ ...draft, autoFollow: e.target.checked })
-              }
-            />
-            자동 이어가기
           </label>
 
           <details

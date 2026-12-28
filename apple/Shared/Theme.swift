@@ -41,3 +41,19 @@ struct TabChipStyle: ButtonStyle {
             .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 }
+
+/// GO가 나가지 않은 까닭을 GO 버튼 바로 위에 보여 줍니다.
+struct GoNoticeBar: View {
+    var text: String?
+    var body: some View {
+        if let text {
+            Text(text)
+                .font(.subheadline.bold())
+                .foregroundStyle(Color.black)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(10)
+                .background(SQTheme.amber)
+        }
+    }
+}

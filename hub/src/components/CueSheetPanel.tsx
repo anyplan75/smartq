@@ -61,7 +61,8 @@ export function CueSheetPanel({
     return tops.filter((c) => c.part === filter || c.part === 'ALL');
   }, [tops, filter]);
 
-  const currentId = status.cueSheet.currentCueId;
+  // 초록 줄 = 지금 GO하면 나갈 큐. 마지막 큐까지 보냈으면 그 큐에 머뭅니다.
+  const currentId = status.nextGoCueId ?? status.cueSheet.currentCueId;
   const nextId = useMemo(() => {
     const idx = tops.findIndex((c) => c.id === currentId);
     for (let i = idx + 1; i < tops.length; i++) {
