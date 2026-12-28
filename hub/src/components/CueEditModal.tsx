@@ -5,7 +5,7 @@ import {
   uploadMediaFile,
   type MediaFileInfo,
 } from '../api';
-import { PART_LABEL } from '../format';
+import { CUE_PARTS } from '../format';
 
 interface Props {
   cue: Cue;
@@ -133,7 +133,7 @@ export function CueEditModal({ cue, onSave, onClose }: Props) {
                   setDraft({ ...draft, part: e.target.value as CuePart })
                 }
               >
-                {Object.entries(PART_LABEL).map(([k, v]) => (
+                {CUE_PARTS.map(([k, v]) => (
                   <option key={k} value={k}>
                     {v}
                   </option>

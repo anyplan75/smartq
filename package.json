@@ -25,7 +25,9 @@
     "test:suggestions": "tsx scripts/verify-suggestions.ts",
     "test:golock": "tsx scripts/verify-go-lock.ts",
     "test:upload-secret": "bash scripts/verify-upload-secret.sh",
-    "test:sdk": "tsx scripts/verify-sdk.ts"
+    "test:sdk": "tsx scripts/verify-sdk.ts",
+    "test:song": "tsx scripts/verify-song-sync.ts",
+    "test:swift-sdk": "tsx scripts/verify-swift-sdk.ts"
   },
   "engines": {
     "node": ">=20"

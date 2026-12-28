@@ -21,6 +21,7 @@ import {
 import { CueSheetBackup } from './backup.js';
 import { ClientRegistry } from './clients.js';
 import { CueSheetStore } from './cuesheet-store.js';
+import { hubNow } from './hub-clock.js';
 import { HubEngine } from './hub-engine.js';
 import { createApiRouter } from './routes.js';
 import { loadAiApiKey } from './ai-secrets.js';
@@ -181,17 +182,19 @@ function handleWsMessage(
   switch (msg.type) {
     case 'REGISTER': {
       const info = clients.register(socket, msg);
+      const hubTimeMs = hubNow();
       socket.send(
         JSON.stringify({
           type: 'TIME_SYNC_RES',
           msgId: createMsgId('ts'),
           sentAt: Date.now(),
           clientId: info.clientId,
-          hubTimeMs: Date.now(),
+          hubTimeMs,
           clientTimeMs: msg.sentAt,
-          clockOffsetMs: Date.now() - msg.sentAt,
+          clockOffsetMs: hubTimeMs - msg.sentAt,
         } satisfies ProtocolMessage),
       );
+      clients.sendSong(socket);
       break;
     }
     case 'HEARTBEAT':
@@ -202,6 +205,10 @@ function handleWsMessage(
       socket.send(JSON.stringify(res));
       break;
     }
+    case 'SONG_MAP':
+    case 'SONG_STATE':
+      clients.relaySong(socket, msg);
+      break;
     case 'ACK':
       engine.handleAck(msg);
       break;

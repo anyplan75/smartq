@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Cue, CuePart } from '../../../shared/types';
-import { PART_LABEL } from '../format';
+import { CUE_PARTS } from '../format';
 
 interface Props {
   onCreate: (partial: Partial<Cue>) => void;
@@ -26,7 +26,7 @@ export function AddCueModal({ onCreate, onClose }: Props) {
             value={part}
             onChange={(e) => setPart(e.target.value as CuePart)}
           >
-            {Object.entries(PART_LABEL).map(([k, v]) => (
+            {CUE_PARTS.map(([k, v]) => (
               <option key={k} value={k}>
                 {v}
               </option>

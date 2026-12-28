@@ -8,6 +8,8 @@
  *
  * 개발자는 onStandby / onGo / onPanic / onRestoreState 만 구현하면 됩니다.
  * REGISTER·HEARTBEAT(2초)·TIME_SYNC·재연결·ACK(GO/PANIC 500ms 내)는 자동입니다.
+ *
+ * 스마트 스코어의 박에 맞추려면 client.song을 씁니다(sdk/README.md).
  */
 
 import {
@@ -22,6 +24,9 @@ import {
   type StandbyMessage,
 } from '../shared/protocol.js';
 import type { Cue, CuePart, RestoreStateSnapshot } from '../shared/types.js';
+import { HubClock, SongSync, localNow } from './song-sync.js';
+
+export * from './song-sync.js';
 
 export type ShowClientRole = Extract<
   CuePart,
@@ -59,9 +64,10 @@ export interface GoMeta {
 
 type TimerHandle = ReturnType<typeof setTimeout>;
 
-function nowMs(): number {
-  return Date.now();
-}
+/** 연결되자마자 시계를 맞추려고 빠르게 여러 번 묻고, 그 뒤로는 1초마다 묻습니다. */
+const FIRST_SYNCS = 8;
+const FIRST_SYNC_MS = 60;
+const SYNC_MS = 1000;
 
 function makeId(role: string): string {
   return `${role.toLowerCase()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -77,6 +83,8 @@ export class ShowClient {
 
   /** 허브 시각 ≈ 로컬 + clockOffsetMs */
   clockOffsetMs = 0;
+  /** 스마트 스코어의 곡 위치와 박, 예약 */
+  readonly song = new SongSync(() => this.hubNow());
   connected = false;
 
   onStandby: ((cue: Cue, secondsBefore: number) => void) | null = null;
@@ -96,7 +104,8 @@ export class ShowClient {
   private reconnectTimer: TimerHandle | null = null;
   private goTimers = new Map<string, TimerHandle>();
   private intentionallyClosed = false;
-  private syncRequested = false;
+  private readonly clock = new HubClock();
+  private syncTimer: TimerHandle | null = null;
 
   constructor(opts: ShowClientOptions) {
     this.hubHost = opts.hubHost;
@@ -124,7 +133,7 @@ export class ShowClient {
 
   /** 허브 시각 추정 */
   hubNow(): number {
-    return nowMs() + this.clockOffsetMs;
+    return localNow() + this.clockOffsetMs;
   }
 
   connect(): void {
@@ -150,12 +159,12 @@ export class ShowClient {
       this.send({
         type: 'REGISTER',
         msgId: createMsgId('reg'),
-        sentAt: nowMs(),
+        sentAt: localNow(),
         clientId: this.clientId,
         part: this.role,
         name: this.name,
       });
-      this.requestTimeSync();
+      this.startTimeSync();
       this.startHeartbeat();
     };
 
@@ -183,6 +192,7 @@ export class ShowClient {
       this.connected = false;
       this.onConnectionChange?.(false);
       this.stopHeartbeat();
+      this.stopTimeSync();
       this.log('연결 종료');
       if (!this.intentionallyClosed) this.scheduleReconnect();
     };
@@ -196,7 +206,9 @@ export class ShowClient {
     this.intentionallyClosed = true;
     this.clearReconnect();
     this.stopHeartbeat();
+    this.stopTimeSync();
     this.clearGoTimers();
+    this.song.clear();
     try {
       this.socket?.close();
     } catch {
@@ -228,11 +240,9 @@ export class ShowClient {
       this.send({
         type: 'HEARTBEAT',
         msgId: createMsgId('hb'),
-        sentAt: nowMs(),
+        sentAt: localNow(),
         clientId: this.clientId,
       });
-      // 주기적 시계 재동기화
-      if (!this.syncRequested) this.requestTimeSync();
     }, HEARTBEAT_INTERVAL_MS);
   }
 
@@ -243,15 +253,37 @@ export class ShowClient {
     }
   }
 
-  private requestTimeSync(): void {
-    this.syncRequested = true;
+  private startTimeSync(count = 1): void {
+    this.stopTimeSync();
+    const sentAt = localNow();
     this.send({
       type: 'TIME_SYNC_REQ',
       msgId: createMsgId('ts'),
-      sentAt: nowMs(),
+      sentAt,
       clientId: this.clientId,
-      clientTimeMs: nowMs(),
+      clientTimeMs: sentAt,
     });
+    this.syncTimer = setTimeout(
+      () => this.startTimeSync(count + 1),
+      count < FIRST_SYNCS ? FIRST_SYNC_MS : SYNC_MS,
+    );
+  }
+
+  private stopTimeSync(): void {
+    if (this.syncTimer) {
+      clearTimeout(this.syncTimer);
+      this.syncTimer = null;
+    }
+  }
+
+  private learnTime(sentMs: number, hubMs: number): void {
+    const before = this.clockOffsetMs;
+    const jump = this.clock.add(sentMs, hubMs, localNow());
+    this.clockOffsetMs = this.clock.offsetMs;
+    if (jump) this.song.shift(jump);
+    if (Math.abs(this.clockOffsetMs - before) >= 1) {
+      this.log(`TIME_SYNC offset=${this.clockOffsetMs.toFixed(1)}ms`);
+    }
   }
 
   private handleMessage(raw: string): void {
@@ -265,9 +297,11 @@ export class ShowClient {
 
     switch (msg.type) {
       case 'TIME_SYNC_RES':
-        this.clockOffsetMs = msg.clockOffsetMs;
-        this.syncRequested = false;
-        this.log(`TIME_SYNC offset=${this.clockOffsetMs}ms`);
+        this.learnTime(msg.clientTimeMs, msg.hubTimeMs);
+        break;
+      case 'SONG_MAP':
+      case 'SONG_STATE':
+        this.song.receive(msg);
         break;
       case 'STANDBY':
         this.onStandby?.(msg.cue, msg.secondsBefore);
@@ -303,13 +337,13 @@ export class ShowClient {
     this.sendAck(msg.msgId, msg.cue.id, true);
 
     const localExecuteAt = msg.executeAt - this.clockOffsetMs;
-    const delay = Math.max(0, localExecuteAt - nowMs());
+    const delay = Math.max(0, localExecuteAt - localNow());
     const prev = this.goTimers.get(msg.msgId);
     if (prev) clearTimeout(prev);
 
     const timer = setTimeout(() => {
       this.goTimers.delete(msg.msgId);
-      const firedAt = nowMs();
+      const firedAt = localNow();
       const errorMs = firedAt - localExecuteAt;
       this.onGo?.(msg.cue, {
         executeAt: msg.executeAt,
@@ -343,7 +377,7 @@ export class ShowClient {
     this.send({
       type: 'ACK',
       msgId: createMsgId('ack'),
-      sentAt: nowMs(),
+      sentAt: localNow(),
       clientId: this.clientId,
       refMsgId,
       cueId,

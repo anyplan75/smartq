@@ -33,4 +33,8 @@ export const PART_LABEL: Record<string, string> = {
   VIDEO: '영상',
   INTERCOM: '인터컴',
   SUBTITLE: '자막',
+  SCORE: '악보',
 };
+
+/** 큐를 보낼 수 있는 파트. 악보는 박자를 보내기만 하므로 고를 수 없습니다. */
+export const CUE_PARTS = Object.entries(PART_LABEL).filter(([part]) => part !== 'SCORE');
