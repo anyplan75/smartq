@@ -4,6 +4,7 @@ import {
   deleteCue,
   postAddCue,
   postAutoFollow,
+  postDismissSuggestion,
   postGo,
   postGoLockSec,
   postGoto,
@@ -25,6 +26,7 @@ import { ControlBar } from '../components/ControlBar';
 import { CueSheetPanel } from '../components/CueSheetPanel';
 import { MediaOutputPanel } from '../components/MediaOutputPanel';
 import { TransportBar } from '../components/TransportBar';
+import { WatcherSettings } from '../components/WatcherSettings';
 import { useHubConnection } from '../hooks/useHubConnection';
 
 /** 해시 전용 `<a target=_blank>` 는 빈 탭만 열리는 경우가 있어, 전체 URL로 새 창을 연다 */
@@ -141,6 +143,7 @@ export function ControllerPage() {
             }}
           />
           <AiKeySettings busy={busy || !online} />
+          <WatcherSettings busy={busy || !online} />
           <MediaOutputPanel busy={busy || !online} />
           <section className="panel-box">
             <h3>무대 긴급 메시지</h3>
@@ -201,6 +204,8 @@ export function ControllerPage() {
       <TransportBar
         status={status}
         busy={busy || !online}
+        showSuggestion={online}
+        onDismissSuggestion={(id) => void run(() => postDismissSuggestion(id))}
         goLocked={goLocked}
         lockRemainMs={lockRemainMs}
         onGo={handleGo}

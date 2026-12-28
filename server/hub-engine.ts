@@ -24,6 +24,7 @@ import {
 import { ClientRegistry } from './clients.js';
 import { CueSheetStore } from './cuesheet-store.js';
 import { computeRestoreState } from './restore-state.js';
+import { SuggestionBoard, type SuggestionInput, type SuggestionResult } from './suggestions.js';
 
 interface PendingAck {
   cueId: string;
@@ -38,7 +39,13 @@ type UndoEntry = {
   sheet: CueSheet;
   settings: HubControllerSettings;
   currentCueStartedAt: number | null;
+  firedCueId: string | null;
 };
+
+/** 큐가 바뀐 직후 새 제안을 받지 않는 시간. 감지 신호는 실제 변화보다 1초쯤 늦게 옵니다. */
+const SUGGESTION_QUIET_MS = 3000;
+/** PANIC 뒤에는 암전·무음이 이어지므로 더 길게 둡니다. */
+const SUGGESTION_PANIC_QUIET_MS = 10_000;
 
 const LAMP_PARTS: CuePart[] = ['LIGHTING', 'AUDIO', 'VIDEO', 'INTERCOM', 'SUBTITLE'];
 
@@ -46,6 +53,8 @@ export class HubEngine {
   private lastGoAt: number | null = null;
   private lastPanicAt: number | null = null;
   private currentCueStartedAt: number | null = null;
+  /** 마지막으로 GO 한 큐 (커서가 아니라 실제로 나간 큐) */
+  private firedCueId: string | null = null;
   private settings: HubControllerSettings = { ...DEFAULT_CONTROLLER_SETTINGS };
   private stageBanner: HubStatus['stageBanner'] = null;
   private readonly warnings: string[] = [];
@@ -61,6 +70,9 @@ export class HubEngine {
     private readonly clients: ClientRegistry,
     private readonly store: CueSheetStore,
     private readonly port: number,
+    private readonly suggestions: SuggestionBoard = new SuggestionBoard(),
+    /** 나간 큐 번호가 바뀌면 불립니다. GO를 막지 않도록 바로 돌아와야 합니다. */
+    private readonly onFiredCueChange: (cueNumber: string) => void = () => undefined,
   ) {}
 
   start(): void {
@@ -104,8 +116,19 @@ export class HubEngine {
       })),
       connectionLamps: this.computeLamps(),
       stageBanner: this.stageBanner ? { ...this.stageBanner } : null,
+      suggestion: this.suggestions.visible(this.suggestionTarget(sheet)),
       warnings: [...this.warnings].slice(-50),
     };
+  }
+
+  /** 제안을 받아 화면에 띄웁니다. 큐와 커서는 건드리지 않습니다. */
+  suggest(input: SuggestionInput): SuggestionResult {
+    return this.suggestions.offer(input, this.suggestionTarget(this.store.get()));
+  }
+
+  dismissSuggestion(id: string): HubStatus {
+    this.suggestions.dismiss(id);
+    return this.status();
   }
 
   handleAck(msg: AckMessage): void {
@@ -145,8 +168,13 @@ export class HubEngine {
     return this.status();
   }
 
-  go(cueId?: string): {
+  /**
+   * expectedCueId를 주면 커서가 그 큐일 때만 진행합니다.
+   * 같은 요청이 두 번 와서 두 칸 넘어가는 일을 막으려는 외부 호출용이며, 생략하면 예전과 같습니다.
+   */
+  go(cueId?: string, expectedCueId?: string): {
     ok: boolean;
+    conflict?: boolean;
     cue: Cue | null;
     executeAt: number;
     msgId: string;
@@ -155,6 +183,17 @@ export class HubEngine {
   } {
     this.store.ensurePlayableCurrent();
     const sheet = this.store.get();
+    if (expectedCueId !== undefined && sheet.currentCueId !== expectedCueId) {
+      return {
+        ok: false,
+        conflict: true,
+        cue: null,
+        executeAt: 0,
+        msgId: '',
+        goLockSec: this.settings.goLockSec,
+        warning: '현재 큐가 이미 바뀌어 GO하지 않았습니다',
+      };
+    }
     let targetId = cueId ?? sheet.currentCueId;
     if (targetId) {
       const t = sheet.cues.find((c) => c.id === targetId);
@@ -207,6 +246,7 @@ export class HubEngine {
 
     this.lastGoAt = hubTimeMs;
     this.currentCueStartedAt = hubTimeMs;
+    this.firedCueId = cue.id;
 
     // GO 후 커서는 다음 실행 가능 큐로 이동 (쇼 콘솔 관례)
     // autoFollowPaused 이면 자동 연쇄만 막고, 수동 GO의 커서 전진은 유지
@@ -225,6 +265,11 @@ export class HubEngine {
     };
     this.clients.broadcast(mediaMsg, 'ALL');
 
+    const children = sheet.cues.filter((c) => cue.childIds?.includes(c.id));
+    const settleSec = Math.max(...[cue, ...children].map((c) => (c.preWaitSec || 0) + (c.fadeSec || 0)));
+    this.suggestions.clear(SUGGESTION_QUIET_MS + settleSec * 1000);
+    this.onFiredCueChange(String(cue.order));
+
     return { ok: true, cue, executeAt, msgId, goLockSec: this.settings.goLockSec };
   }
 
@@ -232,6 +277,7 @@ export class HubEngine {
     this.pushUndo('PREV');
     const sheet = this.store.moveRelative(-1);
     this.currentCueStartedAt = null;
+    this.suggestions.clear();
     return { ok: true, currentCueId: sheet.currentCueId };
   }
 
@@ -239,6 +285,7 @@ export class HubEngine {
     this.pushUndo('GOTO');
     const sheet = this.store.setCurrent(cueId);
     this.currentCueStartedAt = null;
+    this.suggestions.clear();
     return { ok: true, currentCueId: sheet.currentCueId };
   }
 
@@ -251,6 +298,12 @@ export class HubEngine {
     this.store.restore(entry.sheet);
     this.settings = { ...entry.settings };
     this.currentCueStartedAt = entry.currentCueStartedAt;
+    this.suggestions.clear();
+    if (this.firedCueId !== entry.firedCueId) {
+      this.firedCueId = entry.firedCueId;
+      const fired = entry.sheet.cues.find((c) => c.id === entry.firedCueId);
+      this.onFiredCueChange(fired ? String(fired.order) : '-');
+    }
     this.pushWarning(`UNDO: ${entry.label}`);
     return this.status();
   }
@@ -324,6 +377,7 @@ export class HubEngine {
     this.clients.broadcast(msg, 'ALL');
     this.store.setCurrent(cueId);
     this.currentCueStartedAt = null;
+    this.suggestions.clear(SUGGESTION_QUIET_MS);
     this.pushWarning(
       `리허설 점프 → ${cueId} (복원 ${snap.appliedCueIds.length}개 큐 반영)`,
     );
@@ -390,6 +444,7 @@ export class HubEngine {
     }
 
     this.lastPanicAt = hubTimeMs;
+    this.suggestions.clear(SUGGESTION_PANIC_QUIET_MS);
     this.settings.autoFollowPaused = true;
     this.pushWarning(`PANIC 발동: ${reason}`);
     return { ok: true, msgId: panicMsgId };
@@ -421,6 +476,13 @@ export class HubEngine {
     }
   }
 
+  /** 제안이 가리킬 큐 = 다음 GO 대상. 마지막 큐까지 나갔으면 커서가 그 자리에 머물므로 없음으로 봅니다. */
+  private suggestionTarget(sheet: CueSheet): string | null {
+    const finished =
+      this.currentCueStartedAt !== null && this.firedCueId === sheet.currentCueId;
+    return finished ? null : sheet.currentCueId;
+  }
+
   private assertEditable(action: string): void {
     if (this.settings.showMode === 'LIVE') {
       throw new Error(`LIVE 모드에서는 ${action}을(를) 할 수 없습니다`);
@@ -433,6 +495,7 @@ export class HubEngine {
       sheet: this.store.snapshot(),
       settings: { ...this.settings },
       currentCueStartedAt: this.currentCueStartedAt,
+      firedCueId: this.firedCueId,
     });
     if (this.undoStack.length > 40) this.undoStack.shift();
   }

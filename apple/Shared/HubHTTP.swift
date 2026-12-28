@@ -67,6 +67,11 @@ public final class HubHTTP: @unchecked Sendable {
         return raw as? [String: Any] ?? [:]
     }
 
+    public func dismissSuggestion(_ id: String) async throws -> [String: Any] {
+        let raw = try await postJSON(path: "api/suggestions/\(id)/dismiss")
+        return raw as? [String: Any] ?? [:]
+    }
+
     public func setMode(_ mode: String) async throws -> [String: Any] {
         let raw = try await postJSON(path: "api/mode", body: ["mode": mode])
         return raw as? [String: Any] ?? [:]

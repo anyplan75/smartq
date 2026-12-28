@@ -18,6 +18,7 @@ struct FieldControlScreen: View {
             }
             HStack(spacing: 0) {
                 cueColumn
+                    .overlay(alignment: .bottom) { suggestionCard }
                 panicRail
                     .frame(width: 84)
             }
@@ -98,6 +99,36 @@ struct FieldControlScreen: View {
                 }
             }
             .padding(12)
+        }
+    }
+
+    /// 카드가 떠도 GO 자리가 밀리지 않도록 큐 목록 위에 겹쳐 띄웁니다. 허브와 끊기면 숨깁니다.
+    @ViewBuilder
+    private var suggestionCard: some View {
+        if model.hubHealthy, let suggestion = model.snapshot.suggestion {
+            let cue = model.snapshot.cues.first { $0.id == suggestion.cueId }
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("제안 · \(suggestion.label) 감지 · \(suggestion.remainSec)초")
+                        .font(.caption.bold())
+                        .foregroundStyle(Color.orange)
+                    Text("#\(cue?.order ?? 0) \(cue?.memo ?? "")")
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text("진행하려면 아래 GO를 누르세요")
+                        .font(.caption)
+                        .foregroundStyle(SQTheme.muted)
+                }
+                Spacer(minLength: 0)
+                Button("무시") { Task { await model.dismissSuggestion(suggestion.id) } }
+                    .buttonStyle(ChipStyle())
+            }
+            .padding(12)
+            .background(SQTheme.panel)
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.orange, lineWidth: 2))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .shadow(color: .black.opacity(0.5), radius: 10)
+            .padding(10)
         }
     }
 

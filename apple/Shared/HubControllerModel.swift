@@ -105,6 +105,16 @@ final class HubControllerModel: ObservableObject {
         }
     }
 
+    func dismissSuggestion(_ id: String) async {
+        do {
+            _ = try await http.dismissSuggestion(id)
+            append("제안 무시")
+            await refresh(silent: true)
+        } catch {
+            append("제안 무시 실패: \(error.localizedDescription)")
+        }
+    }
+
     func panic() async {
         busy = true
         defer { busy = false }

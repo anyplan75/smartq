@@ -139,6 +139,30 @@ export interface HubControllerSettings {
   showMode: ShowMode;
 }
 
+/** 외부 감지 신호로 온 제안. 큐를 움직이지 않으며, 사람이 GO를 눌러야 진행됩니다. */
+export interface CueSuggestion {
+  id: string;
+  /** 신호 이름. 예: SONG_END_SILENCE */
+  code: string;
+  /** 화면에 보일 한국어 이름 */
+  label: string;
+  message: string;
+  /** 제안이 떴을 때 GO 대상이던 큐. 이 큐가 바뀌면 제안은 사라집니다. */
+  cueId: string;
+  createdAt: number;
+  expiresAt: number;
+}
+
+/** 스마트 워쳐 허브 연결 상태 (GET /api/watcher) */
+export interface WatcherLinkStatus {
+  /** 비어 있으면 꺼짐 */
+  url: string;
+  reachable: boolean;
+  /** 마지막으로 보내려 한 큐 번호 */
+  cueNumber: string | null;
+  delivery: 'none' | 'sending' | 'ok' | 'failed';
+}
+
 /** 허브 런타임 상태 (HTTP /api/status 응답) */
 export interface HubStatus {
   hubTimeMs: number;
@@ -165,6 +189,8 @@ export interface HubStatus {
   connectionLamps: Partial<Record<CuePart, ConnectionLamp>>;
   /** 무대/사회자 디스플레이 긴급 메시지 */
   stageBanner: { text: string; level: 'info' | 'warn' | 'urgent'; updatedAt: number } | null;
+  /** 지금 띄울 제안. 없으면 null */
+  suggestion: CueSuggestion | null;
   warnings: string[];
 }
 

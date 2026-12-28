@@ -24,6 +24,7 @@
 | `server/` | Express HTTP API + ws 허브 엔진 + JSON 백업 |
 | `hub/` | 제어기·`#/stage` 스테이지·`#/output` 미디어 출력 |
 | `electron/` | 맥 허브 셸 + 외부 모니터 전체화면 |
+| `server/suggestions.ts` · `server/watcher-link.ts` | 스마트 워쳐 제안 카드(큐를 움직이지 않음) · GO 한 큐 번호 전달 |
 | `server/ai-import.ts` | CSV/XLSX·AI 큐시트 가져오기 |
 | `sdk/show-client.ts` | TS 파트 클라이언트 SDK |
 | `sdk/ShowClient.swift` | Swift 파트 클라이언트 SDK |

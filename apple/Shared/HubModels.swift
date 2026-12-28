@@ -40,6 +40,14 @@ struct HubCue: Identifiable, Hashable {
     }
 }
 
+/// 감지 신호로 온 제안. 큐를 움직이지 않으며, 진행은 GO 버튼으로만 합니다.
+struct HubSuggestion: Equatable {
+    let id: String
+    let label: String
+    let cueId: String
+    let remainSec: Int
+}
+
 struct HubSnapshot {
     var title: String = "SmartQ"
     var cues: [HubCue] = []
@@ -55,6 +63,7 @@ struct HubSnapshot {
     var stageBannerText: String = ""
     var stageBannerLevel: String = "info"
     var lastPanicAt: Double?
+    var suggestion: HubSuggestion?
     var lamps: [String: String] = [:]
     var fetchedAt = Date()
 
@@ -105,6 +114,19 @@ struct HubSnapshot {
         if let banner = status["stageBanner"] as? [String: Any] {
             snap.stageBannerText = banner["text"] as? String ?? ""
             snap.stageBannerLevel = banner["level"] as? String ?? "info"
+        }
+
+        if let raw = status["suggestion"] as? [String: Any],
+           let id = raw["id"] as? String,
+           let label = raw["label"] as? String,
+           let cueId = raw["cueId"] as? String,
+           let expiresAt = (raw["expiresAt"] as? NSNumber)?.doubleValue {
+            snap.suggestion = HubSuggestion(
+                id: id,
+                label: label,
+                cueId: cueId,
+                remainSec: max(0, Int(((expiresAt - snap.hubTimeMs) / 1000).rounded(.up)))
+            )
         }
 
         if let lamps = status["connectionLamps"] as? [String: String] {

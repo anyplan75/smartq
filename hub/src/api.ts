@@ -1,4 +1,4 @@
-import type { Cue, HubStatus, ShowMode } from '../../shared/types';
+import type { Cue, HubStatus, ShowMode, WatcherLinkStatus } from '../../shared/types';
 
 const token = import.meta.env.VITE_SMARTQ_HUB_TOKEN as string | undefined;
 
@@ -33,6 +33,29 @@ export async function postGo(cueId?: string): Promise<{ ok: boolean; goLockSec: 
       method: 'POST',
       headers: headers(),
       body: JSON.stringify(cueId ? { cueId } : {}),
+    }),
+  );
+}
+
+export async function postDismissSuggestion(id: string): Promise<HubStatus> {
+  return parse(
+    await fetch(`/api/suggestions/${encodeURIComponent(id)}/dismiss`, {
+      method: 'POST',
+      headers: headers(),
+    }),
+  );
+}
+
+export async function fetchWatcher(): Promise<WatcherLinkStatus> {
+  return parse(await fetch('/api/watcher', { headers: headers() }));
+}
+
+export async function putWatcher(url: string): Promise<WatcherLinkStatus> {
+  return parse(
+    await fetch('/api/watcher', {
+      method: 'PUT',
+      headers: headers(),
+      body: JSON.stringify({ url }),
     }),
   );
 }

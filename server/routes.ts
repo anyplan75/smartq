@@ -12,6 +12,8 @@ import type { CueSheetStore } from './cuesheet-store.js';
 import type { Cue, CueSheet, ShowMode } from '../shared/types.js';
 import { importWithAi } from './ai-import.js';
 import { isAiApiKeyConfigured, saveAiApiKey } from './ai-secrets.js';
+import { parseSuggestionInput } from './suggestions.js';
+import type { WatcherLink } from './watcher-link.js';
 import { validateMedia, type MonitorUsage } from './media-validate.js';
 
 function fail(res: import('express').Response, err: unknown, code = 400): void {
@@ -39,6 +41,7 @@ function guessMediaType(name: string): 'video' | 'audio' | 'image' | 'none' {
 export function createApiRouter(
   engine: HubEngine,
   store: CueSheetStore,
+  watcher: WatcherLink,
   opts: { dataDir: string; mediaDir: string; publicBaseUrl?: string },
 ): Router {
   const router = Router();
@@ -56,8 +59,37 @@ export function createApiRouter(
 
   router.post('/go', (req, res) => {
     const cueId = typeof req.body?.cueId === 'string' ? req.body.cueId : undefined;
-    const result = engine.go(cueId);
-    res.status(result.ok ? 200 : 400).json(result);
+    const expectedCueId =
+      typeof req.body?.expectedCueId === 'string' ? req.body.expectedCueId : undefined;
+    const result = engine.go(cueId, expectedCueId);
+    res.status(result.ok ? 200 : result.conflict ? 409 : 400).json(result);
+  });
+
+  /** 외부 감지 신호 → 제안 카드. 큐를 진행시키지 않습니다. */
+  router.post('/suggestions', (req, res) => {
+    try {
+      res.json({ ok: true, ...engine.suggest(parseSuggestionInput(req.body)) });
+    } catch (err) {
+      fail(res, err);
+    }
+  });
+
+  router.post('/suggestions/:id/dismiss', (req, res) => {
+    res.json(engine.dismissSuggestion(req.params.id));
+  });
+
+  /** 스마트 워쳐 허브 주소 (GO 한 큐 번호를 알려 줄 곳) */
+  router.get('/watcher', async (_req, res) => {
+    res.json(await watcher.status());
+  });
+
+  router.put('/watcher', async (req, res) => {
+    try {
+      watcher.setUrl(typeof req.body?.url === 'string' ? req.body.url : '');
+      res.json(await watcher.status());
+    } catch (err) {
+      fail(res, err);
+    }
   });
 
   router.post('/prev', (_req, res) => {
