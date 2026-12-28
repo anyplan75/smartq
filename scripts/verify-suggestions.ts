@@ -165,6 +165,10 @@ async function checkHub(): Promise<void> {
     return { code: res.status, body: (await res.json()) as Record<string, unknown> };
   };
   const status = async () => (await call('GET', '/status')).body as unknown as HubStatus;
+  const goWhenOpen = async (body: unknown = {}) => {
+    await wait((await status()).goLockRemainMs);
+    return call('POST', '/go', body);
+  };
   let seq = 0;
   const suggest = (code: string) => call('POST', '/suggestions', { eventId: `evt_${(seq += 1)}`, code });
 
@@ -207,7 +211,7 @@ async function checkHub(): Promise<void> {
     // GO → 방금 나간 큐 번호 전달, 되돌리면 이전 번호
     await wait(3100);
     assert.equal((await suggest('APPLAUSE_SURGE')).body.accepted, true);
-    assert.equal((await call('POST', '/go', {})).code, 200);
+    assert.equal((await goWhenOpen()).code, 200);
     assert.equal((await status()).suggestion, null, 'GO 뒤에는 제안이 없어야 합니다');
     assert.equal((await suggest('STAGE_LIGHT_ON')).body.reason, 'CUE_JUST_CHANGED');
     await until('큐 1 전달', () => cueNumbers.at(-1) === '1');
@@ -215,23 +219,24 @@ async function checkHub(): Promise<void> {
     await until('되돌림 전달', () => cueNumbers.at(-1) === '-');
 
     // expectedCueId: 이미 넘어갔으면 거절, 없으면 예전 그대로
-    assert.equal((await call('POST', '/go', { expectedCueId: 'cue_001' })).code, 200);
+    assert.equal((await goWhenOpen({ expectedCueId: 'cue_001' })).code, 200);
     const second = await call('POST', '/go', { expectedCueId: 'cue_001' });
     assert.equal(second.code, 409);
     assert.equal((await status()).cueSheet.currentCueId, 'cue_002');
-    assert.equal((await call('POST', '/go', {})).code, 200);
+    assert.equal((await goWhenOpen()).code, 200);
     assert.equal((await status()).cueSheet.currentCueId, 'cue_003');
     await until('큐 2 전달', () => cueNumbers.at(-1) === '2');
 
     // 워쳐가 멈춰도 GO는 바로 된다
     mode = 'hang';
+    await wait((await status()).goLockRemainMs);
     const started = Date.now();
     assert.equal((await call('POST', '/go', {})).code, 200);
     const tookMs = Date.now() - started;
     assert.ok(tookMs < 300, `워쳐가 멈췄을 때 GO가 ${tookMs}ms 걸림`);
 
     // 마지막 큐까지 진행
-    assert.equal((await call('POST', '/go', {})).code, 200);
+    assert.equal((await goWhenOpen()).code, 200);
     assert.equal((await status()).cueSheet.currentCueId, 'cue_004');
     const lastGoAt = Date.now();
 
@@ -249,7 +254,7 @@ async function checkHub(): Promise<void> {
     watcher.closeAllConnections();
     await new Promise((r) => watcher.close(r));
     await call('POST', '/goto/cue_001');
-    assert.equal((await call('POST', '/go', {})).code, 200);
+    assert.equal((await goWhenOpen()).code, 200);
     console.log(`verify-suggestions: 워쳐가 멈춘 상태의 GO 응답 ${tookMs}ms`);
   } finally {
     await hub.close();

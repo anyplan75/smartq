@@ -23,6 +23,7 @@
     "test:protocol": "tsx scripts/verify-protocol.ts",
     "test:import": "tsx scripts/verify-ai-import.ts",
     "test:suggestions": "tsx scripts/verify-suggestions.ts",
+    "test:golock": "tsx scripts/verify-go-lock.ts",
     "test:sdk": "tsx scripts/verify-sdk.ts"
   },
   "engines": {

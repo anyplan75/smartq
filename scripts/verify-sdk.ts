@@ -48,11 +48,19 @@ async function main(): Promise<void> {
   // TIME_SYNC 여유
   await wait(500);
 
-  const goRes = await fetch(`http://${HOST}:${PORT}/api/go`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: '{}',
-  });
+  const sendGo = () =>
+    fetch(`http://${HOST}:${PORT}/api/go`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+  let goRes = await sendGo();
+  if (goRes.status === 409) {
+    // 앞 검증의 GO 때문에 아직 잠겨 있으면 풀린 뒤 한 번만 다시 보냅니다.
+    const { lockRemainMs = 0 } = (await goRes.json()) as { lockRemainMs?: number };
+    await wait(lockRemainMs + 50);
+    goRes = await sendGo();
+  }
   if (!goRes.ok) throw new Error(`GO 실패: ${goRes.status}`);
   await wait(800);
 

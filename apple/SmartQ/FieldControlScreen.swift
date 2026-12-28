@@ -18,7 +18,12 @@ struct FieldControlScreen: View {
             }
             HStack(spacing: 0) {
                 cueColumn
-                    .overlay(alignment: .bottom) { suggestionCard }
+                    .overlay(alignment: .bottom) {
+                        VStack(spacing: 0) {
+                            GoNoticeBar(text: model.goNotice)
+                            suggestionCard
+                        }
+                    }
                 panicRail
                     .frame(width: 84)
             }
@@ -63,7 +68,7 @@ struct FieldControlScreen: View {
         ScrollView {
             VStack(spacing: 10) {
                 card(
-                    label: "현재",
+                    label: model.snapshot.isFinished ? "마지막 큐까지 보냄 · 다시 보내려면 큐 선택" : "현재",
                     title: model.snapshot.current?.memo ?? "—",
                     meta: model.snapshot.current.map { "\($0.partLabel) · #\($0.order)" } ?? "",
                     border: SQTheme.green
@@ -155,18 +160,16 @@ struct FieldControlScreen: View {
             Button {
                 Task { await model.go() }
             } label: {
-                Text(model.goLocked
-                      ? String(format: "GO %.1fs", model.lockRemain)
-                      : "GO")
+                Text(model.goTitle)
                     .font(.system(size: 28, weight: .heavy))
                     .frame(maxWidth: .infinity)
                     .frame(height: 72)
             }
             .buttonStyle(.plain)
             .foregroundStyle(Color.black)
-            .background(model.goLocked ? Color.gray.opacity(0.4) : SQTheme.green)
+            .background(model.canGo ? SQTheme.green : Color.gray.opacity(0.4))
             .clipShape(RoundedRectangle(cornerRadius: 16))
-            .disabled(model.goLocked || model.snapshot.next == nil)
+            .disabled(!model.canGo)
             Button(model.snapshot.autoFollowPaused ? "일시정지" : "자동") {
                 Task { await model.togglePause() }
             }
@@ -215,13 +218,13 @@ struct FieldControlScreen: View {
     }
 
     private func rowBg(_ cue: HubCue) -> Color {
-        if cue.id == model.snapshot.currentCueId { return SQTheme.green.opacity(0.15) }
+        if cue.id == model.snapshot.current?.id { return SQTheme.green.opacity(0.15) }
         if cue.id == model.snapshot.next?.id { return SQTheme.blue.opacity(0.12) }
         return SQTheme.panel
     }
 
     private func border(_ cue: HubCue) -> Color {
-        if cue.id == model.snapshot.currentCueId { return SQTheme.green }
+        if cue.id == model.snapshot.current?.id { return SQTheme.green }
         if cue.id == model.snapshot.next?.id { return SQTheme.blue }
         return SQTheme.border
     }

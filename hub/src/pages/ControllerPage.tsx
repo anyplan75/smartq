@@ -81,12 +81,18 @@ export function ControllerPage() {
     [applyStatus, syncFull],
   );
 
+  // 잠금은 서버가 재므로 다른 기기에서 GO해도 이 화면의 버튼이 함께 잠깁니다.
+  useEffect(() => {
+    if (status) setGoLockedUntil(Date.now() + status.goLockRemainMs);
+  }, [status]);
+
   const handleGo = () =>
     void run(async () => {
-      const res = await postGo();
-      const lockMs = (res.goLockSec ?? 1.5) * 1000;
-      setGoLockedUntil(Date.now() + lockMs);
-      return syncFull();
+      try {
+        await postGo();
+      } finally {
+        await syncFull().catch(() => undefined);
+      }
     });
 
   const goLocked = Date.now() < goLockedUntil;

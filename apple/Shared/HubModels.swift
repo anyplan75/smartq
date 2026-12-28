@@ -52,6 +52,10 @@ struct HubSnapshot {
     var title: String = "SmartQ"
     var cues: [HubCue] = []
     var currentCueId: String?
+    /// 지금 GO를 누르면 나갈 큐. 마지막 큐까지 보냈으면 nil
+    var nextGoCueId: String?
+    /// 서버가 잰 GO 잠금 남은 시간. 이 값을 주지 않는 예전 허브면 nil
+    var goLockRemainSec: Double?
     var currentCueStartedAt: Double?
     var hubTimeMs: Double = 0
     var endDeltaSec: Double?
@@ -74,13 +78,15 @@ struct HubSnapshot {
     }
 
     var current: HubCue? {
-        topCues.first { $0.id == currentCueId }
+        topCues.first { $0.id == (nextGoCueId ?? currentCueId) }
     }
 
     var next: HubCue? {
         guard let cur = current else { return topCues.first { !$0.skipped } }
         return topCues.first { $0.order > cur.order && !$0.skipped }
     }
+
+    var isFinished: Bool { nextGoCueId == nil && !topCues.isEmpty }
 
     func remainSec(now: Date = Date()) -> Double {
         guard let cur = current else { return 0 }
@@ -103,6 +109,11 @@ struct HubSnapshot {
             let rawCues = sheet["cues"] as? [[String: Any]] ?? []
             snap.cues = rawCues.compactMap(HubCue.from)
         }
+        // 예전 허브는 이 값을 보내지 않으므로 커서 큐를 대신 씁니다.
+        snap.nextGoCueId = status.keys.contains("nextGoCueId")
+            ? status["nextGoCueId"] as? String
+            : snap.currentCueId
+        snap.goLockRemainSec = (status["goLockRemainMs"] as? NSNumber).map { $0.doubleValue / 1000 }
 
         if let settings = status["settings"] as? [String: Any] {
             snap.showMode = settings["showMode"] as? String ?? "REHEARSAL"

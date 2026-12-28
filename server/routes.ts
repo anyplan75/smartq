@@ -61,8 +61,8 @@ export function createApiRouter(
     const cueId = typeof req.body?.cueId === 'string' ? req.body.cueId : undefined;
     const expectedCueId =
       typeof req.body?.expectedCueId === 'string' ? req.body.expectedCueId : undefined;
-    const result = engine.go(cueId, expectedCueId);
-    res.status(result.ok ? 200 : result.conflict ? 409 : 400).json(result);
+    const result = engine.requestGo(cueId, expectedCueId);
+    res.status(result.ok ? 200 : result.conflict || result.locked ? 409 : 400).json(result);
   });
 
   /** 외부 감지 신호 → 제안 카드. 큐를 진행시키지 않습니다. */

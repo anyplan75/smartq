@@ -34,6 +34,7 @@ export function TransportBar({
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdStart = useRef(0);
   const paused = status.settings.autoFollowPaused;
+  const finished = status.nextGoCueId === null && status.cueSheet.cues.length > 0;
 
   useEffect(() => {
     if (!panicArmed) return;
@@ -91,7 +92,7 @@ export function TransportBar({
         >
           {paused ? '자동진행 일시정지됨 · 수동' : '자동진행 ON'}
         </button>
-        <label className="lock-sec">
+        <label className="lock-sec" title="GO 뒤 이 시간 동안 모든 기기의 GO를 받지 않습니다">
           GO잠금
           <input
             type="range"
@@ -109,12 +110,15 @@ export function TransportBar({
       <button
         type="button"
         className="go-btn"
-        disabled={busy || goLocked}
+        disabled={busy || goLocked || status.nextGoCueId === null}
         onClick={onGo}
       >
         {goLocked
           ? `GO ${(lockRemainMs / 1000).toFixed(1)}s`
-          : 'GO'}
+          : finished
+            ? '끝'
+            : 'GO'}
+        {finished && <span className="go-note">다시 보내려면 큐 선택</span>}
       </button>
 
       <div className="panic-zone">

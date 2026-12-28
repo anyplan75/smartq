@@ -34,6 +34,21 @@ interface PendingAck {
   timedOut: boolean;
 }
 
+export interface GoResult {
+  ok: boolean;
+  /** 요청한 쪽이 알던 큐와 지금 큐가 다름 */
+  conflict?: boolean;
+  /** GO 잠금 중 */
+  locked?: boolean;
+  lockRemainMs?: number;
+  cue: Cue | null;
+  executeAt: number;
+  msgId: string;
+  goLockSec: number;
+  /** 보내지 않은 까닭. 화면에 그대로 보여 줍니다. */
+  error?: string;
+}
+
 type UndoEntry = {
   label: string;
   sheet: CueSheet;
@@ -51,6 +66,8 @@ const LAMP_PARTS: CuePart[] = ['LIGHTING', 'AUDIO', 'VIDEO', 'INTERCOM', 'SUBTIT
 
 export class HubEngine {
   private lastGoAt: number | null = null;
+  /** GO 잠금용 시각. 컴퓨터 시계를 바꿔도 잠금이 길어지지 않도록 켜진 뒤 흐른 시간으로 잽니다. */
+  private lastGoTick: number | null = null;
   private lastPanicAt: number | null = null;
   private currentCueStartedAt: number | null = null;
   /** 마지막으로 GO 한 큐 (커서가 아니라 실제로 나간 큐) */
@@ -104,6 +121,9 @@ export class HubEngine {
       lastGoAt: this.lastGoAt,
       lastPanicAt: this.lastPanicAt,
       currentCueStartedAt: this.currentCueStartedAt,
+      firedCueId: this.firedCueId,
+      nextGoCueId: this.goTargetId(),
+      goLockRemainMs: this.goLockRemainMs(),
       expectedEndAt,
       endDeltaSec,
       settings: { ...this.settings },
@@ -116,14 +136,14 @@ export class HubEngine {
       })),
       connectionLamps: this.computeLamps(),
       stageBanner: this.stageBanner ? { ...this.stageBanner } : null,
-      suggestion: this.suggestions.visible(this.suggestionTarget()),
+      suggestion: this.suggestions.visible(this.goTargetId()),
       warnings: [...this.warnings].slice(-50),
     };
   }
 
   /** 제안을 받아 화면에 띄웁니다. 큐와 커서는 건드리지 않습니다. */
   suggest(input: SuggestionInput): SuggestionResult {
-    return this.suggestions.offer(input, this.suggestionTarget());
+    return this.suggestions.offer(input, this.goTargetId());
   }
 
   dismissSuggestion(id: string): HubStatus {
@@ -169,59 +189,40 @@ export class HubEngine {
   }
 
   /**
-   * expectedCueId를 주면 커서가 그 큐일 때만 진행합니다.
-   * 같은 요청이 두 번 와서 두 칸 넘어가는 일을 막으려는 외부 호출용이며, 생략하면 예전과 같습니다.
+   * 사람이나 외부 프로그램이 보낸 GO. 잠금 중이면 거절합니다.
+   * 자동진행을 서버에 만들 때는 잠금에 걸리지 않도록 go()를 바로 부르면 됩니다.
+   *
+   * expectedCueId를 주면 나갈 큐가 그 큐일 때만 진행합니다.
    */
-  go(cueId?: string, expectedCueId?: string): {
-    ok: boolean;
-    conflict?: boolean;
-    cue: Cue | null;
-    executeAt: number;
-    msgId: string;
-    goLockSec: number;
-    warning?: string;
-  } {
-    this.store.ensurePlayableCurrent();
-    const sheet = this.store.get();
-    if (expectedCueId !== undefined && sheet.currentCueId !== expectedCueId) {
-      return {
-        ok: false,
-        conflict: true,
-        cue: null,
-        executeAt: 0,
-        msgId: '',
-        goLockSec: this.settings.goLockSec,
-        warning: '현재 큐가 이미 바뀌어 GO하지 않았습니다',
-      };
+  requestGo(cueId?: string, expectedCueId?: string): GoResult {
+    if (expectedCueId !== undefined && this.goTargetId() !== expectedCueId) {
+      return this.rejectGo('현재 큐가 이미 바뀌어 GO하지 않았습니다', { conflict: true });
     }
-    let targetId = cueId ?? sheet.currentCueId;
-    if (targetId) {
-      const t = sheet.cues.find((c) => c.id === targetId);
-      if (t?.skipped) {
-        targetId = this.store.nextPlayableId(targetId, 1);
-      }
+    const lockRemainMs = this.goLockRemainMs();
+    if (lockRemainMs > 0) {
+      return this.rejectGo(
+        `방금 GO가 나가 이번 GO는 보내지 않았습니다 (${(lockRemainMs / 1000).toFixed(1)}초 뒤 가능)`,
+        { locked: true, lockRemainMs },
+      );
+    }
+    return this.go(cueId);
+  }
+
+  go(cueId?: string): GoResult {
+    const sheet = this.store.get();
+    let targetId = cueId ?? this.goTargetId();
+    if (targetId && sheet.cues.find((c) => c.id === targetId)?.skipped) {
+      targetId = this.store.nextPlayableId(targetId, 1);
     }
     if (!targetId) {
-      return {
-        ok: false,
-        cue: null,
-        executeAt: 0,
-        msgId: '',
-        goLockSec: this.settings.goLockSec,
-        warning: '현재 큐가 없습니다',
-      };
+      return this.rejectGo(
+        sheet.cues.length > 0
+          ? '보낼 다음 큐가 없습니다. 다시 보내려면 큐를 선택하세요'
+          : '큐가 없습니다',
+      );
     }
     const cue = sheet.cues.find((c) => c.id === targetId) ?? null;
-    if (!cue) {
-      return {
-        ok: false,
-        cue: null,
-        executeAt: 0,
-        msgId: '',
-        goLockSec: this.settings.goLockSec,
-        warning: `큐 없음: ${targetId}`,
-      };
-    }
+    if (!cue) return this.rejectGo(`큐 없음: ${targetId}`);
 
     this.pushUndo('GO');
     const hubTimeMs = Date.now();
@@ -245,6 +246,7 @@ export class HubEngine {
     }
 
     this.lastGoAt = hubTimeMs;
+    this.lastGoTick = performance.now();
     this.currentCueStartedAt = hubTimeMs;
     this.firedCueId = cue.id;
 
@@ -476,11 +478,34 @@ export class HubEngine {
     }
   }
 
-  /** 제안이 가리킬 큐 = 다음 GO 대상. 마지막 큐까지 나갔으면 커서가 그 자리에 머물므로 없음으로 봅니다. */
-  private suggestionTarget(): string | null {
-    const target = this.store.playableCurrentId();
-    const finished = this.currentCueStartedAt !== null && this.firedCueId === target;
-    return finished ? null : target;
+  private rejectGo(error: string, extra: Partial<GoResult> = {}): GoResult {
+    return {
+      ok: false,
+      cue: null,
+      executeAt: 0,
+      msgId: '',
+      goLockSec: this.settings.goLockSec,
+      error,
+      ...extra,
+    };
+  }
+
+  private goLockRemainMs(): number {
+    if (this.lastGoTick === null) return 0;
+    const elapsed = performance.now() - this.lastGoTick;
+    return Math.max(0, Math.ceil(this.settings.goLockSec * 1000 - elapsed));
+  }
+
+  /**
+   * 지금 GO를 누르면 나갈 큐. 화면·제안 카드·실제 GO가 모두 이 값을 씁니다.
+   * 마지막 큐를 보내면 커서가 그 큐에 머뭅니다. 같은 큐가 또 나가지 않도록 그 뒤의 큐를 찾고, 없으면 null입니다.
+   */
+  private goTargetId(): string | null {
+    const cursorId = this.store.get().currentCueId;
+    if (this.currentCueStartedAt !== null && cursorId !== null && this.firedCueId === cursorId) {
+      return this.store.nextPlayableId(cursorId, 1);
+    }
+    return this.store.playableCurrentId();
   }
 
   private assertEditable(action: string): void {

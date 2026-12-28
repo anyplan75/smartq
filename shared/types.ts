@@ -129,7 +129,7 @@ export type DefaultSafeState = typeof DEFAULT_SAFE_STATE;
 
 /** 현장 제어기/허브 운영 설정 */
 export interface HubControllerSettings {
-  /** GO 실행 후 잠금 시간(초). 0.5~3, 기본 1.5 */
+  /** GO 뒤 다음 GO를 받지 않는 시간(초). 0.5~3, 기본 1.5. 서버가 재며 모든 기기에 함께 적용됩니다. */
   goLockSec: number;
   /** 자동진행(autoFollow) 일시정지 */
   autoFollowPaused: boolean;
@@ -173,6 +173,12 @@ export interface HubStatus {
   lastPanicAt: number | null;
   /** 현재 큐가 시작된 시각(ms). 남은시간 계산용 */
   currentCueStartedAt: number | null;
+  /** 마지막으로 실제로 나간 큐. 커서와 달리 마지막 큐·SKIP에서도 정확합니다. */
+  firedCueId: string | null;
+  /** 지금 GO를 누르면 나갈 큐. 마지막 큐까지 보냈으면 null */
+  nextGoCueId: string | null;
+  /** GO 잠금이 풀릴 때까지 남은 시간(ms). 0이면 열림 */
+  goLockRemainMs: number;
   /** 예정 종료 시각(보정 포함, ISO). 없으면 null */
   expectedEndAt: string | null;
   /** 예정 종료 대비 차이(초). +면 여유, -면 지연 */

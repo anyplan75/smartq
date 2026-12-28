@@ -539,6 +539,13 @@ button.primary {
   transform: scale(0.98);
 }
 
+.go-note {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+}
+
 .go-btn:disabled {
   filter: grayscale(0.35) brightness(0.7);
 }
