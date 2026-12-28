@@ -33,6 +33,7 @@
 | `secrets/` · `.env` | 민감정보·`SMARTQ_AI_API_KEY` (코드에 직접 넣지 않음) |
 | `scripts/verify.sh` | 터미널 검증 |
 | `scripts/ios-testflight-upload.sh` · `mac-testflight-upload.sh` | TestFlight 업로드 (승인 전 훅 차단) |
+| `scripts/lib/signing-keychain.sh` | 서명 키체인 열기·잠그기. 암호가 Xcode 중간 파일에 남지 않게 함 |
 | `.cursor/rules/usage.mdc` | 토큰·무단 배포 가드 규칙 |
 | `.cursor/hooks.json` | 배포·업로드 셸 `beforeShellExecution` Deny |
 

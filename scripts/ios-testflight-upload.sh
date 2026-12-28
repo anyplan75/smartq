@@ -5,6 +5,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+# shellcheck source=scripts/lib/signing-keychain.sh
+source "$ROOT/scripts/lib/signing-keychain.sh"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
 TEAM_ID="${APPLE_TEAM_ID:-ZJYZ656BL8}"
@@ -61,11 +63,7 @@ text=re.sub(r"(ASC_ISSUER_ID=)\S+",r"\1[redacted]",text)
 sys.stdout.write(text)'
 }
 
-SIGNING_UNLOCK="${HOME}/.appstoreconnect/signing/unlock.sh"
-if [[ -x "$SIGNING_UNLOCK" ]]; then
-  # shellcheck disable=SC1090
-  source "$SIGNING_UNLOCK" || true
-fi
+signing_keychain_open
 
 mkdir -p "$BUILD_DIR"
 cat > "$BUILD_DIR/ExportOptions.plist" <<PLIST

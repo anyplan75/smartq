@@ -27,6 +27,7 @@ npm run test:protocol
 npx tsx scripts/verify-ai-import.ts
 (unset SMARTQ_AI_API_KEY; npm run test:suggestions)
 (unset SMARTQ_AI_API_KEY; npm run test:golock)
+npm run test:upload-secret
 
 echo "==> 4) 허브 서버 기동"
 # 잔여 프로세스 정리

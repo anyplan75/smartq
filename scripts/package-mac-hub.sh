@@ -5,6 +5,8 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+# shellcheck source=scripts/lib/signing-keychain.sh
+source "$ROOT/scripts/lib/signing-keychain.sh"
 
 echo "==> 1) 의존성"
 if [[ ! -d node_modules ]]; then
@@ -23,6 +25,9 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 0
 fi
 
+if signing_keychain_has_pass; then
+  signing_keychain_open
+fi
 npx electron-builder --mac dmg zip --publish never
 
 echo "==> 완료: release/ 폴더의 SmartQ Hub *.dmg / *.zip"

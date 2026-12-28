@@ -20,10 +20,6 @@ git fetch origin cursor/pro-control-ui-c4b3
 git checkout cursor/pro-control-ui-c4b3
 git pull origin cursor/pro-control-ui-c4b3
 
-# 서명 키체인 (기존 TestFlight와 동일 관례)
-export SIGNING_KEYCHAIN_PASS="$(tr -d '\n' < ~/.appstoreconnect/signing/.keychain-pass)"
-source ~/.appstoreconnect/signing/unlock.sh
-
 # Developer ID 서명 (접두사 "Developer ID Application:" 넣지 말 것 — electron-builder가 자동 선택)
 export CSC_NAME="JUN CHO (ZJYZ656BL8)"
 export APPLE_TEAM_ID=ZJYZ656BL8
@@ -34,12 +30,20 @@ export APPLE_TEAM_ID=ZJYZ656BL8
 # export APPLE_API_ISSUER=...
 
 npm ci || npm install
-npm run build:mac-hub
+
+# 서명 키체인 암호는 이 한 줄에만 붙입니다. export 하지 마세요.
+# 스크립트가 키체인을 열고, 성공·실패와 상관없이 끝나면 다시 잠급니다.
+SIGNING_KEYCHAIN_PASS="$(tr -d '\n' < ~/.appstoreconnect/signing/.keychain-pass)" \
+  bash scripts/package-mac-hub.sh
 
 # (권장) DMG 자체도 공증·스테이플 — 앱은 빌드 중 공증됨
 # xcrun notarytool submit release/SmartQ-Hub-0.1.1-arm64.dmg --key … --key-id … --issuer … --wait
 # xcrun stapler staple release/SmartQ-Hub-0.1.1-arm64.dmg
 ```
+
+> **왜 `export` 하면 안 되나요?** `export`한 암호는 그 터미널에서 실행하는 모든 프로그램에 넘어갑니다.
+> Xcode는 받은 환경변수를 빌드 중간 파일(DerivedData)에 그대로 적기 때문에 암호가 파일로 남습니다.
+> `unlock.sh`를 직접 `source` 하지도 마세요. 키체인을 다시 잠그는 단계가 빠집니다.
 
 산출물: `release/SmartQ-Hub-0.1.1-*.dmg` · `*.zip`  
 로컬 배포 복사: `EXE/맥/SmartQ-Hub-맥-0.1.1-arm64.dmg`
