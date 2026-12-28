@@ -23,6 +23,7 @@ import {
 } from '../shared/types.js';
 import { ClientRegistry } from './clients.js';
 import { CueSheetStore } from './cuesheet-store.js';
+import { hubNow } from './hub-clock.js';
 import { computeRestoreState } from './restore-state.js';
 import { SuggestionBoard, type SuggestionInput, type SuggestionResult } from './suggestions.js';
 
@@ -225,7 +226,9 @@ export class HubEngine {
     if (!cue) return this.rejectGo(`큐 없음: ${targetId}`);
 
     this.pushUndo('GO');
-    const hubTimeMs = Date.now();
+    // 기기에 보내는 실행 시각은 허브 시각, 화면의 남은 시간과 ACK 경고는 컴퓨터 시각으로 셉니다.
+    const startedAt = Date.now();
+    const hubTimeMs = hubNow();
     const executeAt = hubTimeMs + GO_LEAD_MS;
     const msgId = createMsgId('go');
     this.dispatchGo(cue, hubTimeMs, executeAt, msgId);
@@ -245,9 +248,9 @@ export class HubEngine {
       }
     }
 
-    this.lastGoAt = hubTimeMs;
+    this.lastGoAt = startedAt;
     this.lastGoTick = performance.now();
-    this.currentCueStartedAt = hubTimeMs;
+    this.currentCueStartedAt = startedAt;
     this.firedCueId = cue.id;
 
     // GO 후 커서는 다음 실행 가능 큐로 이동 (쇼 콘솔 관례)
@@ -258,7 +261,7 @@ export class HubEngine {
     const mediaMsg: ProtocolMessage = {
       type: 'MEDIA_PLAY',
       msgId: createMsgId('media'),
-      sentAt: hubTimeMs,
+      sentAt: startedAt,
       cue,
       executeAt,
       hubTimeMs,
@@ -457,10 +460,11 @@ export class HubEngine {
     executeAt: number,
     msgId: string,
   ): void {
+    const sentAt = Date.now();
     const goMsg: ProtocolMessage = {
       type: 'GO',
       msgId,
-      sentAt: hubTimeMs,
+      sentAt,
       cue,
       executeAt,
       hubTimeMs,
@@ -471,7 +475,7 @@ export class HubEngine {
         cueId: cue.id,
         clientId: client.clientId,
         refMsgId: msgId,
-        sentAt: hubTimeMs,
+        sentAt,
         timedOut: false,
       });
     }

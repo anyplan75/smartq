@@ -26,7 +26,8 @@
 | `electron/` | 맥 허브 셸 + 외부 모니터 전체화면 |
 | `server/suggestions.ts` · `server/watcher-link.ts` | 스마트 워쳐 제안 카드(큐를 움직이지 않음) · GO 한 큐 번호 전달 |
 | `server/ai-import.ts` | CSV/XLSX·AI 큐시트 가져오기 |
-| `sdk/show-client.ts` | TS 파트 클라이언트 SDK |
+| `server/hub-clock.ts` | 기기에 알리는 허브 시각. 컴퓨터 시각과 섞지 않음(안내서 3장) |
+| `sdk/show-client.ts` · `sdk/song-sync.ts` | TS 파트 클라이언트 SDK · 스마트 스코어 박에 맞추기 |
 | `sdk/ShowClient.swift` | Swift 파트 클라이언트 SDK |
 | `hub` `#/sim` | 4파트 시뮬레이터 UI |
 | `apple/` | 네이티브 앱 (xcodegen) — iOS Universal + Mac |

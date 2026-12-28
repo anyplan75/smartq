@@ -36,6 +36,8 @@ export type MessageType =
   | 'STAGE_BANNER'
   | 'MEDIA_PLAY'
   | 'CUE_SHEET_UPDATE'
+  | 'SONG_MAP'
+  | 'SONG_STATE'
   | 'ERROR';
 
 interface BaseMessage {
@@ -69,7 +71,8 @@ export interface TimeSyncReqMessage extends BaseMessage {
 
 /**
  * 허브가 시계 보정 응답
- * clockOffset = hubTime - clientTime (클라이언트가 hubTime ≈ local + offset 로 맞춤)
+ * clockOffsetMs에는 신호가 가는 시간이 빠져 있어 이전 SDK만 씁니다.
+ * 새 SDK는 hubTimeMs와 clientTimeMs로 직접 계산합니다(sdk/song-sync.ts).
  */
 export interface TimeSyncResMessage extends BaseMessage {
   type: 'TIME_SYNC_RES';
@@ -157,6 +160,39 @@ export interface CueSheetUpdateMessage extends BaseMessage {
   updatedAt: string;
 }
 
+/** 스코어가 보내는 곡의 박 표. 곡이 바뀌거나 박자를 고칠 때 옵니다. */
+export interface SongMapMessage extends BaseMessage {
+  type: 'SONG_MAP';
+  clientId: string;
+  songId: string;
+  /** 고칠 때마다 늘어납니다 */
+  mapVersion: number;
+  title: string;
+  durationSec: number;
+  bpm: number;
+  /** 모든 박. position은 마디 안의 순서이며 1이 첫 박 */
+  beats: { timeSec: number; position: number }[];
+  meters: { timeSec: number; numerator: number; denominator: number }[];
+  sections: { id: string; cueId: string | null; timeSec: number; label: string }[];
+}
+
+/** 스코어의 재생 상태. 허브 시각이 hubTimeMs일 때 곡의 positionSec초가 들립니다. */
+export interface SongStateMessage extends BaseMessage {
+  type: 'SONG_STATE';
+  clientId: string;
+  songId: string;
+  mapVersion: number;
+  playing: boolean;
+  hubTimeMs: number;
+  positionSec: number;
+  rate: number;
+  loop: { startSec: number; endSec: number } | null;
+  bpm: number;
+  meter: { numerator: number; denominator: number };
+  bar: number;
+  beat: number | null;
+}
+
 export interface ErrorMessage extends BaseMessage {
   type: 'ERROR';
   code: string;
@@ -177,6 +213,8 @@ export type ProtocolMessage =
   | StageBannerMessage
   | MediaPlayMessage
   | CueSheetUpdateMessage
+  | SongMapMessage
+  | SongStateMessage
   | ErrorMessage;
 
 export { DEFAULT_SAFE_STATE };

@@ -10,7 +10,9 @@ export type CuePart =
   | 'AUDIO'
   | 'VIDEO'
   | 'INTERCOM'
-  | 'SUBTITLE';
+  | 'SUBTITLE'
+  /** 스마트 스코어. 박자를 보내는 쪽이며 큐의 대상은 아닙니다. */
+  | 'SCORE';
 
 /** 큐 실행 방식 */
 export type CueKind = 'SINGLE' | 'GROUP_SYNC' | 'GROUP_SEQ';
