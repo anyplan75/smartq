@@ -1,6 +1,6 @@
 # SmartQ 클라이언트 SDK
 
-허브(`ws://<IP>:8080/ws`)에 붙는 파트 앱용 공통 모듈입니다.
+허브(`ws://<IP>:43600/ws`)에 붙는 파트 앱용 공통 모듈입니다.
 
 ## TypeScript — `show-client.ts`
 

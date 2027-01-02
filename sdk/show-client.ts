@@ -29,11 +29,11 @@ export type ShowClientRole = Extract<
 >;
 
 export interface ShowClientOptions {
-  /** 허브 IP 또는 호스트명 (포트 생략 시 8080) */
+  /** 허브 IP 또는 호스트명 (포트 생략 시 43600) */
   hubHost: string;
   /** 파트 역할 */
   role: ShowClientRole;
-  /** 기본 8080 */
+  /** 기본 43600 */
   port?: number;
   /** 표시 이름 (기본: role) */
   name?: string;
@@ -100,7 +100,7 @@ export class ShowClient {
 
   constructor(opts: ShowClientOptions) {
     this.hubHost = opts.hubHost;
-    this.port = opts.port ?? 8080;
+    this.port = opts.port ?? 43600;
     this.role = opts.role;
     this.name = opts.name ?? opts.role;
     this.clientId = opts.clientId ?? makeId(opts.role);

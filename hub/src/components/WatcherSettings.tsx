@@ -70,7 +70,7 @@ export function WatcherSettings({ busy = false }: Props) {
         <input
           value={draft}
           aria-label="워쳐 허브 주소"
-          placeholder="예: http://192.168.0.10:8090"
+          placeholder="예: http://192.168.0.10:43500"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}

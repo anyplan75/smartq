@@ -5,7 +5,7 @@
 
 ## 클라우드에서 끝난 것
 
-- Electron이 내장 서버(8080) + `dist-hub` UI를 함께 기동
+- Electron이 내장 서버(43600) + `dist-hub` UI를 함께 기동
 - `npm run build:mac-hub` / `scripts/package-mac-hub.sh`
 - `electron/entitlements.mac.plist` (네트워크 서버·클라이언트)
 

@@ -7,7 +7,7 @@ public final class HubHTTP: @unchecked Sendable {
     public var port: Int
     public var token: String
 
-    public init(host: String = "127.0.0.1", port: Int = 8080, token: String = "") {
+    public init(host: String = "127.0.0.1", port: Int = 43600, token: String = "") {
         self.host = host
         self.port = port
         self.token = token

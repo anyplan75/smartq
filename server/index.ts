@@ -2,7 +2,7 @@
  * SmartQ 중앙 허브 서버
  * - Express HTTP (제어 API)
  * - WebSocket (REGISTER / HEARTBEAT / TIME_SYNC / STANDBY / GO / ACK / PANIC)
- * - 기본 포트 8080, 로컬망 단독 동작
+ * - 기본 포트 43600, 로컬망 단독 동작
  * - Electron 패키지에서도 startHubServer()로 같은 프로세스로 기동 가능
  */
 
@@ -52,7 +52,7 @@ export interface HubServerHandle {
  */
 export async function startHubServer(): Promise<HubServerHandle> {
   const ROOT = resolveHubRoot();
-  const PORT = Number(process.env.SMARTQ_PORT || 8080);
+  const PORT = Number(process.env.SMARTQ_PORT || 43600);
   const HOST = process.env.SMARTQ_HOST || '0.0.0.0';
   const DATA_DIR =
     process.env.SMARTQ_DATA_DIR || path.join(ROOT, 'data');
@@ -98,7 +98,7 @@ export async function startHubServer(): Promise<HubServerHandle> {
       process.env.SMARTQ_HUB_UI_URL ||
       (fs.existsSync(path.join(ROOT, 'dist-hub/index.html'))
         ? ''
-        : 'http://127.0.0.1:5173');
+        : 'http://127.0.0.1:43630');
     if (ui) {
       res.redirect(`${ui.replace(/\/$/, '')}/#/stage`);
       return;

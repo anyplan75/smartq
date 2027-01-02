@@ -71,7 +71,7 @@ public final class ShowClient: @unchecked Sendable {
     public init(
         hubHost: String,
         role: ShowClientRole,
-        port: Int = 8080,
+        port: Int = 43600,
         name: String? = nil,
         clientId: String? = nil,
         secure: Bool = false

@@ -1,6 +1,6 @@
 /**
  * SmartQ Electron 메인 프로세스
- * - 패키지 앱: 내장 허브 서버(8080) 기동 후 제어기 UI 로드
+ * - 패키지 앱: 내장 허브 서버(43600) 기동 후 제어기 UI 로드
  * - 제어기 창 + 외부 모니터 전체화면 미디어 출력 창
  */
 
@@ -23,7 +23,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let mainWindow: BrowserWindow | null = null;
 let outputWindow: BrowserWindow | null = null;
 let hubClose: (() => Promise<void>) | null = null;
-let hubPort = Number(process.env.SMARTQ_PORT || 8080);
+let hubPort = Number(process.env.SMARTQ_PORT || 43600);
 
 function projectRoot(): string {
   if (process.env.SMARTQ_ROOT) return process.env.SMARTQ_ROOT;
@@ -45,7 +45,7 @@ function uiBase(): string {
   }
   return (
     process.env.SMARTQ_HUB_UI_URL ||
-    'http://127.0.0.1:5173'
+    'http://127.0.0.1:43630'
   );
 }
 

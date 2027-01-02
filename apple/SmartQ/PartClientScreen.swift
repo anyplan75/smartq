@@ -83,7 +83,7 @@ final class PartClientViewModel: ObservableObject {
     func connect() {
         saveSettings()
         client?.disconnect()
-        let port = Int(portText) ?? 8080
+        let port = Int(portText) ?? 43600
         let name = clientName.trimmingCharacters(in: .whitespacesAndNewlines)
         let c = ShowClient(
             hubHost: host.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -137,7 +137,7 @@ final class PartClientViewModel: ObservableObject {
 
     private func saveSettings() {
         AppSettings.hubHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
-        AppSettings.hubPort = Int(portText) ?? 8080
+        AppSettings.hubPort = Int(portText) ?? 43600
         AppSettings.role = role
         AppSettings.clientName = clientName
     }

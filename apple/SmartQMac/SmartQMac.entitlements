@@ -5,7 +5,7 @@
 	<!-- Mac App Store / TestFlight는 app-sandbox 필수 (altool 90296) -->
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
-	<!-- 내장 Node 허브(로컬 8080) · WebView · 현장 기기 -->
+	<!-- 내장 Node 허브(로컬 43600) · WebView · 현장 기기 -->
 	<key>com.apple.security.network.client</key>
 	<true/>
 	<key>com.apple.security.network.server</key>

@@ -69,8 +69,8 @@ function checkBoard(): void {
   assert.equal(readSuggestionTtlSec('abc'), 10);
   assert.equal(readSuggestionTtlSec('1'), 3);
   assert.equal(readSuggestionTtlSec('999'), 60);
-  assert.equal(normalizeWatcherUrl('192.168.0.10:8090'), 'http://192.168.0.10:8090');
-  assert.equal(normalizeWatcherUrl('http://10.0.0.2:8090/context?x=1'), 'http://10.0.0.2:8090');
+  assert.equal(normalizeWatcherUrl('192.168.0.10:43500'), 'http://192.168.0.10:43500');
+  assert.equal(normalizeWatcherUrl('http://10.0.0.2:43500/context?x=1'), 'http://10.0.0.2:43500');
   assert.equal(normalizeWatcherUrl('  '), '');
   assert.throws(() => normalizeWatcherUrl('file:///etc/hosts'));
 }

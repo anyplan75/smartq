@@ -21,7 +21,7 @@ export function normalizeWatcherUrl(raw: string): string {
   try {
     url = new URL(/^[a-z]+:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`);
   } catch {
-    throw new Error('주소 형식이 올바르지 않습니다. 예: http://192.168.0.10:8090');
+    throw new Error('주소 형식이 올바르지 않습니다. 예: http://192.168.0.10:43500');
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error('주소는 http:// 또는 https:// 로 시작해야 합니다');
