@@ -17,7 +17,7 @@ enum AppSettings {
     static var hubPort: Int {
         get {
             let v = UserDefaults.standard.integer(forKey: portKey)
-            return v > 0 ? v : 8080
+            return v > 0 ? v : 43600
         }
         set { UserDefaults.standard.set(newValue, forKey: portKey) }
     }

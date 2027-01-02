@@ -12,14 +12,14 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    port: 43630,
     proxy: {
-      '/api': 'http://127.0.0.1:8080',
-      '/health': 'http://127.0.0.1:8080',
-      '/media': 'http://127.0.0.1:8080',
-      '/stage-display': 'http://127.0.0.1:8080',
+      '/api': 'http://127.0.0.1:43600',
+      '/health': 'http://127.0.0.1:43600',
+      '/media': 'http://127.0.0.1:43600',
+      '/stage-display': 'http://127.0.0.1:43600',
       '/ws': {
-        target: 'ws://127.0.0.1:8080',
+        target: 'ws://127.0.0.1:43600',
         ws: true,
       },
     },

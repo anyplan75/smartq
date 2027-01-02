@@ -4,9 +4,9 @@ import Foundation
 @MainActor
 final class EmbeddedHubServer: ObservableObject {
     @Published private(set) var isRunning = false
-    @Published private(set) var port: Int = 8080
+    @Published private(set) var port: Int = 43600
     @Published var lastError: String?
-    @Published private(set) var hubURL: URL = URL(string: "http://127.0.0.1:8080")!
+    @Published private(set) var hubURL: URL = URL(string: "http://127.0.0.1:43600")!
 
     private var process: Process?
     private var logPipe: Pipe?

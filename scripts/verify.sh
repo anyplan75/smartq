@@ -8,7 +8,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-PORT="${SMARTQ_PORT:-8080}"
+PORT="${SMARTQ_PORT:-43600}"
 export SMARTQ_PORT="$PORT"
 export SMARTQ_HOST="127.0.0.1"
 export SMARTQ_DATA_DIR="$ROOT/data"

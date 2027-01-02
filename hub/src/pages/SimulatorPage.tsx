@@ -49,7 +49,7 @@ function emptyParts(): Record<ShowClientRole, PartState> {
 
 export function SimulatorPage() {
   const [hubHost, setHubHost] = useState('127.0.0.1');
-  const [port, setPort] = useState(8080);
+  const [port, setPort] = useState(43600);
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState<SimLog[]>([]);
   const [parts, setParts] = useState(emptyParts);
@@ -175,7 +175,7 @@ export function SimulatorPage() {
             <input
               type="number"
               value={port}
-              onChange={(e) => setPort(Number(e.target.value) || 8080)}
+              onChange={(e) => setPort(Number(e.target.value) || 43600)}
               disabled={running}
             />
           </label>

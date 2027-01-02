@@ -6,7 +6,7 @@ import WebSocket from 'ws';
 import { ShowClient, type ShowClientRole } from '../sdk/show-client.js';
 
 const HOST = process.env.SMARTQ_HOST || '127.0.0.1';
-const PORT = Number(process.env.SMARTQ_PORT || 8080);
+const PORT = Number(process.env.SMARTQ_PORT || 43600);
 const ROLES: ShowClientRole[] = ['LIGHTING', 'INTERCOM', 'AUDIO', 'VIDEO'];
 
 async function wait(ms: number): Promise<void> {

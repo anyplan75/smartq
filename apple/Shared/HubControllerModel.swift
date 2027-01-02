@@ -65,7 +65,7 @@ final class HubControllerModel: ObservableObject {
 
     func save() {
         AppSettings.hubHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
-        AppSettings.hubPort = Int(portText) ?? 8080
+        AppSettings.hubPort = Int(portText) ?? 43600
         AppSettings.hubToken = token
         http.host = AppSettings.hubHost
         http.port = AppSettings.hubPort
